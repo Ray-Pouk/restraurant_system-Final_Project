@@ -1,25 +1,22 @@
 
 import { useState } from "react";
 import { Routes, Route, useNavigate } from "react-router-dom";
+
+ // Importing Nav
 import Navbar from "./components/Navbar";
+
+// Importing Pages
 import Home from "./pages/Home";
 import MenuPage from "./pages/MenuPage";
 import CartPage from "./pages/CartPage";
 import ReservationPage from "./pages/ReservationPage";
 import AccountPage from "./pages/AccountPage";
-import LoginPage from "./pages/LoginPage";
-import AdminPage from "./pages/AdminPage";
-import NotFound from "./pages/NotFound";
-import ProtectedRoute from "./components/ProtectedRoute";
 import OrderConfirmationPage from "./pages/OrderConfirmationPage";
-import AIAssistant from "./components/AIAssistant";
-import { useAuth } from "./context/AuthContext";
-import { useRestaurant } from "./context/RestaurantContext";
 
 function App() {
   const [cart, setCart] = useState([]);
-  const { addOrder } = useRestaurant();
-  const { user } = useAuth();
+  const [order, setOrder] = useState(null);
+  const [orderHistory, setOrderHistory] = useState([]);
   const navigate = useNavigate();
 
   // Add items to cart
@@ -29,6 +26,7 @@ function App() {
         (cartItem) => cartItem.id === item.id
       );
 
+      // If the item already exists in the cart, increase its quantity
       if (existingItem) {
         return currentCart.map((cartItem) =>
           cartItem.id === item.id
@@ -61,11 +59,29 @@ function App() {
     );
   }
 
+  // Place an order
   function placeOrder(newOrder) {
-    const savedOrder = addOrder({ ...newOrder, userId: user?.id ?? null });
+    const completedOrder = {
+      ...newOrder,
+      orderNumber: Date.now(),
+      status: "Pending",
+    };
+
+    // Update the order state and order history
+    setOrder(completedOrder);
+    setOrderHistory((currentHistory) => [
+      ...currentHistory,
+      completedOrder,
+    ]);
     setCart([]);
-    // Go straight to the confirmation / tracking page for this order
-    navigate(`/orders/${savedOrder.orderNumber}`);
+  }
+
+  // Update order status
+  function updateOrderStatus(newStatus) {
+    setOrder((currentOrder) => ({
+      ...currentOrder,
+      status: newStatus,
+    }));
   }
 
   // Calculate total number of items
@@ -74,11 +90,11 @@ function App() {
     0
   );
 
+  // Render the application
   return (
     <div>
-      <Navbar cartCount={totalItems} />
+      <Navbar />
 
-      <main className="page">
       <Routes>
         <Route path="/" element={<Home />} />
 
@@ -107,33 +123,23 @@ function App() {
 
         <Route
           path="/account"
-          element={
-            <ProtectedRoute>
-              <AccountPage />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route path="/login" element={<LoginPage />} />
-
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute adminOnly>
-              <AdminPage />
-            </ProtectedRoute>
-          }
+          element={<AccountPage orders={orderHistory} />}
         />
 
         <Route
-          path="/orders/:orderNumber"
-          element={<OrderConfirmationPage onNewOrder={() => navigate("/menu")} />}
+          path="/order-confirmation"
+          element={
+            <OrderConfirmationPage
+              order={order}
+              onNewOrder={() => {
+                setOrder(null);
+                navigate("/menu");
+              }}
+              onUpdateStatus={updateOrderStatus}
+            />
+          }
         />
-        <Route path="*" element={<NotFound />} />
       </Routes>
-      </main>
-
-      <AIAssistant />
     </div>
   );
 

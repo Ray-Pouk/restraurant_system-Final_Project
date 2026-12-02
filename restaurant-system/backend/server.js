@@ -4,9 +4,23 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import db from "./config/db.js";
+import userRoutes from "./routes/userRoutes.js";
+import session from "express-session";
+import MySQLStoreFactory from "express-mysql-session";
 
 // Load environment settings
 dotenv.config();
+
+// Create MySQL session store
+const MySQLStore = MySQLStoreFactory(session);
+
+const sessionStore = new MySQLStore({
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    createDatabaseTable: true,
+});
 
 // Create Express application
 const app = express();
@@ -18,6 +32,24 @@ app.use(cors({
 }));
 
 app.use(express.json());
+
+// Configure login sessions
+app.use(session({
+    key: "restaurant_session",
+    secret: process.env.SESSION_SECRET,
+    store: sessionStore,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        secure: false,
+        sameSite: "lax",
+        maxAge: 24 * 60 * 60 * 1000,
+    },
+}));
+
+// User API routes
+app.use("/api/users", userRoutes);
 
 // Test API route
 app.get("/", (req, res) => {
