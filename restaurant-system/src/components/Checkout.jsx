@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { Link } from "react-router-dom";
 
 function Checkout({ cart, onPlaceOrder }) {
   const { user } = useAuth();
@@ -12,6 +13,14 @@ function Checkout({ cart, onPlaceOrder }) {
 
   function handleSubmit(event) {
     event.preventDefault();
+
+    // Require customer login
+    if (!user) {
+      setErrors({
+        login: "Please log in before placing your order.",
+      });
+      return;
+    }
 
     const newErrors = {};
     const digits = phone.replace(/\D/g, "");
@@ -47,9 +56,15 @@ function Checkout({ cart, onPlaceOrder }) {
 
         <p>
           {user
-            ? `Ordering as ${user.name} (${user.role === "admin" ? "Admin" : "Customer"}). This order will appear in your order history.`
-            : "Ordering as a guest. Log in to save this order to your history."}
+            ? `Ordering as ${user.name}. Your order will appear in your order history.`
+            : (
+              <>
+                Please <Link to="/login">log in</Link> to place your order.
+              </>
+            )}
         </p>
+
+        {errors.login && <p role="alert">{errors.login}</p>}
 
         <input
           type="text"
@@ -95,7 +110,7 @@ function Checkout({ cart, onPlaceOrder }) {
 
         {errors.cart && <p role="alert">{errors.cart}</p>}
 
-        <button type="submit" disabled={cart.length === 0}>
+        <button type="submit" disabled={cart.length === 0 || !user}>
           Place Order
         </button>
       </form>

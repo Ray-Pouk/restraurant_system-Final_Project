@@ -23,8 +23,8 @@ function App() {
   const [order, setOrder] = useState(null);
   const [orderHistory, setOrderHistory] = useState([]);
   const navigate = useNavigate();
-  const { addOrder, updateOrderStatus: updateRestaurantOrderStatus } =
-    useRestaurant();
+  const { updateOrderStatus: updateRestaurantOrderStatus } =
+  useRestaurant();
   const { user } = useAuth();
 
   // Add items to cart
@@ -67,25 +67,67 @@ function App() {
     );
   }
 
-  // Place an order
-  function placeOrder(newOrder) {
-    const completedOrder = addOrder({
-      ...newOrder,
 
-      // Save customer information
-      userId: user?.id || null,
-      customerName: user?.name || newOrder.customerName,
-    });
+  // Save order in MySQL
+  async function placeOrder(newOrder) {
+    try {
+      // Calculate cart subtotal
+      const totalAmount = newOrder.items.reduce(
+        (total, item) => total + Number(item.price) * item.quantity,
+        0
+      );
 
-    // Update order state and history
-    setOrder(completedOrder);
-    setOrderHistory((currentHistory) => [
-      ...currentHistory,
-      completedOrder,
-    ]);
+      // Send order to backend
+      const response = await fetch("http://localhost:5000/api/orders", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          orderType: newOrder.orderType.toLowerCase(),
+          deliveryAddress: newOrder.address,
+          totalAmount,
+          items: newOrder.items.map((item) => ({
+            id: item.id,
+            quantity: item.quantity,
+          })),
+        }),
+      });
 
-    setCart([]);
+      const data = await response.json();
+
+      // Check if order was saved
+      if (!response.ok) {
+        throw new Error(data.message || "Could not save order.");
+      }
+
+      // Prepare order confirmation
+      const completedOrder = {
+        ...newOrder,
+        orderNumber: data.orderId,
+        status: data.status,
+        totalAmount: data.totalAmount,
+      };
+
+      setOrder(completedOrder);
+
+      setOrderHistory((currentHistory) => [
+        ...currentHistory,
+        completedOrder,
+      ]);
+
+      // Clear cart after success
+      setCart([]);
+
+      navigate("/order-confirmation");
+
+    } catch (error) {
+      console.error("Order error:", error);
+      alert(error.message);
+    }
   }
+
 
   // Update order status
   function updateOrderStatus(newStatus) {

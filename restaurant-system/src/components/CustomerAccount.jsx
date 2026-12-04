@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
-import { useRestaurant } from "../context/RestaurantContext";
 import OrderTracking from "./OrderTracking";
 
 function CustomerAccount() {
   const { user, updateProfile, updatePreferences } = useAuth();
-  const { orders } = useRestaurant();
+
+  const [orders, setOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(true);
+  const [ordersError, setOrdersError] = useState("");
 
   const [isEditing, setIsEditing] = useState(false);
 
@@ -24,6 +26,7 @@ function CustomerAccount() {
   // Customers only ever see their own orders
   const myOrders = orders.filter((order) => order.userId === user.id);
 
+  
   function handleProfileChange(event) {
     const { name, value } = event.target;
     setProfile((current) => ({ ...current, [name]: value }));

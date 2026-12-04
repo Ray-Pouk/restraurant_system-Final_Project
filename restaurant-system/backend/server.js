@@ -5,6 +5,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import db from "./config/db.js";
 import userRoutes from "./routes/userRoutes.js";
+import orderRoutes from "./routes/orderRoutes.js";
 import session from "express-session";
 import MySQLStoreFactory from "express-mysql-session";
 
@@ -50,6 +51,8 @@ app.use(session({
 
 // User API routes
 app.use("/api/users", userRoutes);
+
+app.use("/api/orders", orderRoutes);
 
 // Test API route
 app.get("/", (req, res) => {
