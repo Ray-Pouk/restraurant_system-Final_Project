@@ -1,25 +1,26 @@
-import { Navigate, useLocation } from "react-router-dom";
+
+import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-// Wrap a page: only logged-in users (optionally only admins) can see it.
-function ProtectedRoute({ adminOnly = false, children }) {
-  const { isLoggedIn, isAdmin } = useAuth();
-  const location = useLocation();
+function ProtectedRoute({ children, adminOnly = false }) {
+    const { user, loading, isAdmin } = useAuth();
 
-  if (!isLoggedIn) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />;
-  }
+    // Wait for session check
+    if (loading) {
+        return <p>Loading account...</p>;
+    }
 
-  if (adminOnly && !isAdmin) {
-    return (
-      <div>
-        <h1>Access Denied</h1>
-        <p>You need an administrator account to view this page.</p>
-      </div>
-    );
-  }
+    // Require login
+    if (!user) {
+        return <Navigate to="/login" replace />;
+    }
 
-  return children;
+    // Require admin access
+    if (adminOnly && !isAdmin) {
+        return <Navigate to="/" replace />;
+    }
+
+    return children;
 }
 
 export default ProtectedRoute;

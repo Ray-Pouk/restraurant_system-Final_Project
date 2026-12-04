@@ -1,116 +1,172 @@
+
 import { useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 function LoginPage() {
-  const { isLoggedIn, isAdmin, signup, login } = useAuth();
-  const location = useLocation();
-  const redirectTo = location.state?.from || (isAdmin ? "/admin" : "/account");
+    const {
+        isLoggedIn,
+        isAdmin,
+        loading,
+        signup,
+        login,
+    } = useAuth();
 
-  const [mode, setMode] = useState("login"); // "login" or "signup"
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    password: "",
-  });
-  const [error, setError] = useState("");
+    const location = useLocation();
 
-  // Already signed in: nothing to do here
-  if (isLoggedIn) {
-    return <Navigate to={redirectTo} replace />;
-  }
+    const redirectTo =
+        location.state?.from || (isAdmin ? "/admin" : "/account");
 
-  function handleChange(event) {
-    const { name, value } = event.target;
-    setForm((current) => ({ ...current, [name]: value }));
-  }
+    const [mode, setMode] = useState("login");
 
-  function handleSubmit(event) {
-    event.preventDefault();
+    const [form, setForm] = useState({
+        name: "",
+        email: "",
+        phone: "",
+        password: "",
+    });
 
-    const message =
-      mode === "login"
-        ? login(form.email, form.password)
-        : signup(form);
+    const [error, setError] = useState("");
+    const [submitting, setSubmitting] = useState(false);
 
-    // On success the page re-renders as logged in and redirects (see above),
-    // using the new user's role.
-    if (message) setError(message);
-  }
+    // Wait for login check
+    if (loading) {
+        return <p>Checking login...</p>;
+    }
 
-  function switchMode() {
-    setMode((current) => (current === "login" ? "signup" : "login"));
-    setError("");
-  }
+    // Redirect signed-in users
+    if (isLoggedIn) {
+        return <Navigate to={redirectTo} replace />;
+    }
 
-  return (
-    <div>
-      <h1>{mode === "login" ? "Log In" : "Create Account"}</h1>
+    // Update form values
+    function handleChange(event) {
+        const { name, value } = event.target;
 
-      <form onSubmit={handleSubmit}>
-        {mode === "signup" && (
-          <>
-            <input
-              type="text"
-              name="name"
-              placeholder="Full Name"
-              value={form.name}
-              onChange={handleChange}
-              required
-            />
-            <input
-              type="tel"
-              name="phone"
-              placeholder="Phone Number"
-              value={form.phone}
-              onChange={handleChange}
-              required
-            />
-          </>
-        )}
+        setForm((current) => ({
+            ...current,
+            [name]: value,
+        }));
+    }
 
-        <input
-          type="email"
-          name="email"
-          placeholder="Email Address"
-          value={form.email}
-          onChange={handleChange}
-          required
-        />
+    // Submit login or signup
+    async function handleSubmit(event) {
+        event.preventDefault();
 
-        <input
-          type="password"
-          name="password"
-          placeholder="Password"
-          value={form.password}
-          onChange={handleChange}
-          required
-        />
+        setError("");
+        setSubmitting(true);
 
-        {error && <p role="alert">{error}</p>}
+        try {
+            const message =
+                mode === "login"
+                    ? await login(form.email, form.password)
+                    : await signup(form);
 
-        <button type="submit">
-          {mode === "login" ? "Log In" : "Sign Up"}
-        </button>
-      </form>
+            if (message) {
+                setError(message);
+            }
 
-      <p>
-        {mode === "login" ? "No account yet? " : "Already have an account? "}
-        <button type="button" onClick={switchMode}>
-          {mode === "login" ? "Create one" : "Log in"}
-        </button>
-      </p>
+        } catch (error) {
+            console.error("Login error:", error);
+            setError("Something went wrong. Please try again.");
 
-      {mode === "login" && (
-        <p>
-          <small>Demo admin: admin@restaurant.com / admin123</small>
-        </p>
-      )}
+        } finally {
+            setSubmitting(false);
+        }
+    }
 
-      <p>You can also browse and order without an account.</p>
-    </div>
-  );
+    // Switch form mode
+    function switchMode() {
+        setMode((current) =>
+            current === "login" ? "signup" : "login"
+        );
+
+        setError("");
+    }
+
+    return (
+        <div>
+            <h1>
+                {mode === "login" ? "Log In" : "Create Account"}
+            </h1>
+
+            <form onSubmit={handleSubmit}>
+                {mode === "signup" && (
+                    <>
+                        <input
+                            type="text"
+                            name="name"
+                            placeholder="Full Name"
+                            value={form.name}
+                            onChange={handleChange}
+                            required
+                        />
+
+                        <input
+                            type="tel"
+                            name="phone"
+                            placeholder="Phone Number"
+                            value={form.phone}
+                            onChange={handleChange}
+                            required
+                        />
+                    </>
+                )}
+
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Email Address"
+                    value={form.email}
+                    onChange={handleChange}
+                    required
+                />
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Password"
+                    value={form.password}
+                    onChange={handleChange}
+                    required
+                />
+
+                {error && (
+                    <p role="alert">{error}</p>
+                )}
+
+                <button type="submit" disabled={submitting}>
+                    {submitting
+                        ? "Please wait..."
+                        : mode === "login"
+                            ? "Log In"
+                            : "Sign Up"}
+                </button>
+            </form>
+
+            <p>
+                {mode === "login"
+                    ? "No account yet? "
+                    : "Already have an account? "}
+
+                <button type="button" onClick={switchMode}>
+                    {mode === "login" ? "Create one" : "Log in"}
+                </button>
+            </p>
+
+            {mode === "login" && (
+                <p>
+                    <small>
+                        Demo admin: admin@restaurant.com / admin123
+                    </small>
+                </p>
+            )}
+
+            <p>
+                You can also browse and order without an account.
+            </p>
+        </div>
+    );
 }
 
 export default LoginPage;

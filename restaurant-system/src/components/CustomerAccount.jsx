@@ -4,15 +4,21 @@ import { useAuth } from "../context/AuthContext";
 import { useRestaurant } from "../context/RestaurantContext";
 
 function CustomerAccount() {
-  const { user, updateProfile } = useAuth();
+  const { user, updateProfile, updatePreferences } = useAuth();
   const { orders } = useRestaurant();
 
   const [isEditing, setIsEditing] = useState(false);
+
   const [profile, setProfile] = useState({
-    name: user.name,
-    phone: user.phone,
+    name: user.name || "",
+    phone: user.phone || "",
   });
-  const [preferences, setPreferences] = useState(user.preferences);
+
+  const [preferences, setPreferences] = useState({
+    dietary: user.preferences?.dietary || "None",
+    favoriteCategory: user.preferences?.favoriteCategory || "All",
+  });
+
   const [preferencesSaved, setPreferencesSaved] = useState(false);
 
   // Customers only ever see their own orders
@@ -23,22 +29,48 @@ function CustomerAccount() {
     setProfile((current) => ({ ...current, [name]: value }));
   }
 
-  function handleProfileSubmit(event) {
-    event.preventDefault();
-    updateProfile({ name: profile.name.trim(), phone: profile.phone.trim() });
-    setIsEditing(false);
-  }
-
+  // Change preferences
   function handlePreferenceChange(event) {
     const { name, value } = event.target;
-    setPreferences((current) => ({ ...current, [name]: value }));
+
+    setPreferences((current) => ({
+      ...current,
+      [name]: value,
+    }));
+
     setPreferencesSaved(false);
   }
 
-  function handlePreferencesSubmit(event) {
+  // Save preferences
+  async function handlePreferencesSubmit(event) {
     event.preventDefault();
-    updateProfile({ preferences });
+
+    const result = await updatePreferences(preferences);
+
+    if (result) {
+      setPreferencesSaved(false);
+      alert(result);
+      return;
+    }
+
     setPreferencesSaved(true);
+  }
+  
+  // Save profile
+  async function handleProfileSubmit(event) {
+    event.preventDefault();
+
+    const result = await updateProfile({
+      name: profile.name.trim(),
+      phone: profile.phone.trim(),
+    });
+
+    if (result) {
+      alert(result);
+      return;
+    }
+
+    setIsEditing(false);
   }
 
   return (

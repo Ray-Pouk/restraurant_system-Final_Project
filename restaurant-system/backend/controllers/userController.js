@@ -159,4 +159,176 @@ export function logoutUser(req, res) {
         });
     });
 }
+// Get logged-in customer
+export function getCurrentUser(req, res) {
+    const defaultPreferences = {
+        dietary: "None",
+        favoriteCategory: "All",
+    };
+
+    // Read saved preferences
+    const saved = req.user.preferences;
+
+    const preferences =
+        typeof saved === "string"
+            ? JSON.parse(saved)
+            : saved || defaultPreferences;
+
+    res.json({
+        message: "User retrieved successfully!",
+        user: {
+            id: req.user.user_id,
+            name: req.user.full_name,
+            email: req.user.email,
+            phone: req.user.phone,
+            role: req.user.role,
+            preferences,
+        },
+    });
+}
+
+ // Update customer profile
+export async function updateUserProfile(req, res) {
+    try {
+        const { full_name, phone } = req.body;
+
+        // Check required name
+        if (!full_name || !full_name.trim()) {
+            return res.status(400).json({
+                message: "Name is required.",
+            });
+        }
+
+        // Update customer details
+        await db.query(
+            `UPDATE users
+             SET full_name = ?, phone = ?
+             WHERE user_id = ?`,
+            [
+                full_name.trim(),
+                phone?.trim() || null,
+                req.user.user_id,
+            ]
+        );
+
+        // Send updated information
+        res.json({
+            message: "Profile updated successfully!",
+            user: {
+                id: req.user.user_id,
+                name: full_name.trim(),
+                email: req.user.email,
+                phone: phone?.trim() || "",
+                role: req.user.role,
+            },
+        });
+
+    } catch (error) {
+        console.error("Profile update error:", error.message);
+
+        res.status(500).json({
+            message: "Unable to update profile.",
+        });
+    }
+}
+
+
+// Get customer preferences
+export async function getUserPreferences(req, res) {
+    try {
+        const [users] = await db.query(
+            "SELECT preferences FROM users WHERE user_id = ?",
+            [req.user.user_id]
+        );
+
+        // Set default preferences
+        const defaultPreferences = {
+            dietary: "None",
+            favoriteCategory: "All",
+        };
+
+        const saved = users[0]?.preferences;
+
+        // Read saved preferences
+        const preferences =
+            typeof saved === "string"
+                ? JSON.parse(saved)
+                : saved || defaultPreferences;
+
+        res.json({
+            message: "Preferences retrieved successfully!",
+            preferences,
+        });
+
+    } catch (error) {
+        console.error("Preferences error:", error.message);
+
+        res.status(500).json({
+            message: "Unable to retrieve preferences.",
+        });
+    }
+}
+
+// Update customer preferences
+export async function updateUserPreferences(req, res) {
+    try {
+        const { dietary, favoriteCategory } = req.body;
+
+        // Allowed dietary options
+        const validDietary = [
+            "None",
+            "Vegetarian",
+            "Vegan",
+            "Gluten-Free",
+        ];
+
+        // Allowed menu categories
+        const validCategories = [
+            "All",
+            "Starters",
+            "Mains",
+            "Desserts",
+            "Beverages",
+        ];
+
+        // Check preference values
+        if (
+            !validDietary.includes(dietary) ||
+            !validCategories.includes(favoriteCategory)
+        ) {
+            return res.status(400).json({
+                message: "Invalid preferences.",
+            });
+        }
+
+        // Save preferences
+        await db.query(
+            `UPDATE users
+             SET preferences = ?
+             WHERE user_id = ?`,
+            [
+                JSON.stringify({
+                    dietary,
+                    favoriteCategory,
+                }),
+                req.user.user_id,
+            ]
+        );
+
+        res.json({
+            message: "Preferences saved successfully!",
+            preferences: {
+                dietary,
+                favoriteCategory,
+            },
+        });
+
+    } catch (error) {
+        console.error("Preferences update error:", error.message);
+
+        res.status(500).json({
+            message: "Unable to save preferences.",
+        });
+    }
+}
 

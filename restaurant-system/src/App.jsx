@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Routes, Route, useNavigate } from "react-router-dom";
 
- // Importing Nav
+// Importing Nav
 import Navbar from "./components/Navbar";
 
 // Importing Pages
@@ -12,12 +12,18 @@ import CartPage from "./pages/CartPage";
 import ReservationPage from "./pages/ReservationPage";
 import AccountPage from "./pages/AccountPage";
 import OrderConfirmationPage from "./pages/OrderConfirmationPage";
+import LoginPage from "./pages/LoginPage";
+import ProtectedRoute from "./components/ProtectedRoute";
+import AdminPage from "./pages/AdminPage";
+import { useRestaurant } from "./context/RestaurantContext";
 
 function App() {
   const [cart, setCart] = useState([]);
   const [order, setOrder] = useState(null);
   const [orderHistory, setOrderHistory] = useState([]);
   const navigate = useNavigate();
+  const { addOrder, updateOrderStatus: updateRestaurantOrderStatus } =
+    useRestaurant();
 
   // Add items to cart
   function addToCart(item) {
@@ -61,23 +67,26 @@ function App() {
 
   // Place an order
   function placeOrder(newOrder) {
-    const completedOrder = {
-      ...newOrder,
-      orderNumber: Date.now(),
-      status: "Pending",
-    };
+    const completedOrder = addOrder(newOrder);
 
-    // Update the order state and order history
+    // Update the order state and history
     setOrder(completedOrder);
     setOrderHistory((currentHistory) => [
       ...currentHistory,
       completedOrder,
     ]);
+
     setCart([]);
   }
 
   // Update order status
   function updateOrderStatus(newStatus) {
+    if (!order) return;
+
+    // Update shared order data
+    updateRestaurantOrderStatus(order.orderNumber, newStatus);
+
+    // Update confirmation page
     setOrder((currentOrder) => ({
       ...currentOrder,
       status: newStatus,
@@ -97,6 +106,11 @@ function App() {
 
       <Routes>
         <Route path="/" element={<Home />} />
+
+        <Route
+          path="/login"
+          element={<LoginPage />}
+        />
 
         <Route
           path="/menu"
@@ -123,7 +137,11 @@ function App() {
 
         <Route
           path="/account"
-          element={<AccountPage orders={orderHistory} />}
+          element={
+            <ProtectedRoute>
+              <AccountPage orders={orderHistory} />
+            </ProtectedRoute>
+          }
         />
 
         <Route
@@ -137,6 +155,15 @@ function App() {
               }}
               onUpdateStatus={updateOrderStatus}
             />
+          }
+        />
+
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute adminOnly>
+              <AdminPage />
+            </ProtectedRoute>
           }
         />
       </Routes>

@@ -1,9 +1,16 @@
+
 import express from "express";
 import {
     registerUser,
     loginUser,
     logoutUser,
-} from "../controllers/userController.js";;
+    getCurrentUser,
+    updateUserProfile,
+    getUserPreferences,
+    updateUserPreferences,
+} from "../controllers/userController.js";
+
+import { authenticateUser } from "../middleware/authMiddleware.js";
 
 // Create user router
 const router = express.Router();
@@ -16,5 +23,21 @@ router.post("/login", loginUser);
 
 // Log out customer
 router.post("/logout", logoutUser);
+
+// Get logged-in customer
+router.get("/me", authenticateUser, getCurrentUser);
+
+// Update customer profile
+router.put("/profile", authenticateUser, updateUserProfile);
+
+// Get customer preferences
+router.get("/preferences", authenticateUser, getUserPreferences);
+
+// Update customer preferences
+router.put(
+    "/preferences",
+    authenticateUser,
+    updateUserPreferences
+);
 
 export default router;

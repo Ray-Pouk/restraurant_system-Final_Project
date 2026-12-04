@@ -5,8 +5,8 @@ function Navbar({ cartCount = 0 }) {
   const { user, isLoggedIn, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
 
-  function handleLogout() {
-    logout();
+  async function handleLogout() {
+    await logout();
     navigate("/");
   }
 
