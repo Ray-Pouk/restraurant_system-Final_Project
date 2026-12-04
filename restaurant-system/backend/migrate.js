@@ -1,4 +1,5 @@
 import db from "./config/db.js";
+import { findFreeTable, withBookingLock } from "./services/tableService.js";
 
 // Columns added after the original database dump. Safe to run more than once.
 const columns = [
@@ -6,10 +7,73 @@ const columns = [
     ["menu_items", "is_special", "TINYINT(1) NOT NULL DEFAULT 0"],
     ["menu_items", "is_popular", "TINYINT(1) NOT NULL DEFAULT 0"],
     ["reservations", "guest_name", "VARCHAR(100) NULL"],
+    ["reservations", "table_id", "INT NULL"],
 ];
+
+// Starting floor plan: [table number, seats]
+const tables = [
+    [1, 2], [2, 2], [3, 2], [4, 2],
+    [5, 4], [6, 4], [7, 4], [8, 4],
+    [9, 6], [10, 6],
+    [11, 10],
+    [12, 20],
+];
+
+async function createTables() {
+    await db.query(
+        `CREATE TABLE IF NOT EXISTS restaurant_tables (
+             table_id INT AUTO_INCREMENT PRIMARY KEY,
+             table_number INT NOT NULL UNIQUE,
+             seats INT NOT NULL CHECK (seats > 0)
+         )`
+    );
+
+    // Adds any missing table and leaves existing ones unchanged
+    await db.query(
+        "INSERT IGNORE INTO restaurant_tables (table_number, seats) VALUES ?",
+        [tables]
+    );
+    console.log("Restaurant tables are ready.");
+}
+
+// Give upcoming bookings made before this change a table
+async function assignTables() {
+    const [bookings] = await db.query(
+        `SELECT reservation_id AS id, guests,
+                DATE_FORMAT(reservation_date, '%Y-%m-%d') AS date,
+                TIME_FORMAT(reservation_time, '%H:%i') AS time
+         FROM reservations
+         WHERE table_id IS NULL AND status <> 'Cancelled'
+         AND reservation_date >= CURDATE()
+         ORDER BY status = 'Confirmed' DESC, created_at, reservation_id`
+    );
+
+    for (const booking of bookings) {
+        const tableId = await withBookingLock(async (connection) => {
+            const free = await findFreeTable(connection, booking, booking.id);
+
+            if (free) {
+                await connection.query(
+                    "UPDATE reservations SET table_id = ? WHERE reservation_id = ?",
+                    [free, booking.id]
+                );
+            }
+
+            return free;
+        });
+
+        console.log(
+            tableId
+                ? `Assigned a table to reservation ${booking.id}.`
+                : `No free table for reservation ${booking.id}. Please review it.`
+        );
+    }
+}
 
 async function migrate() {
     try {
+        await createTables();
+
         for (const [table, column, definition] of columns) {
             const [found] = await db.query(
                 `SELECT 1 FROM information_schema.columns
@@ -28,6 +92,8 @@ async function migrate() {
             );
             console.log(`Added ${table}.${column}.`);
         }
+
+        await assignTables();
     } catch (error) {
         console.error("Migration error:", error.message);
         process.exitCode = 1;
