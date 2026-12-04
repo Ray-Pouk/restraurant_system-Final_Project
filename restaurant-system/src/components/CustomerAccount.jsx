@@ -26,7 +26,53 @@ function CustomerAccount() {
   // Customers only ever see their own orders
   const myOrders = orders.filter((order) => order.userId === user.id);
 
-  
+  // Load customer orders
+  useEffect(() => {
+    async function fetchOrders() {
+      try {
+        const response = await fetch(
+          "http://localhost:5000/api/orders/my-orders",
+          {
+            credentials: "include",
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Failed to load orders.");
+        }
+
+        console.log("MySQL Order History:", data);
+        // Convert database orders
+        const formattedOrders = data.map((order) => ({
+          ...order,
+          orderNumber: order.order_id,
+          userId: order.user_id,
+          orderType: order.order_type,
+          totalAmount: Number(order.total_amount),
+          deliveryAddress: order.delivery_address,
+          createdAt: order.created_at,
+
+          items: order.items.map((item) => ({
+            ...item,
+            id: item.item_id,
+            price: Number(item.item_price),
+          })),
+        }));
+
+        setOrders(formattedOrders);
+
+      } catch (error) {
+        setOrdersError(error.message);
+      } finally {
+        setOrdersLoading(false);
+      }
+    }
+
+    fetchOrders();
+  }, []);
+
   function handleProfileChange(event) {
     const { name, value } = event.target;
     setProfile((current) => ({ ...current, [name]: value }));

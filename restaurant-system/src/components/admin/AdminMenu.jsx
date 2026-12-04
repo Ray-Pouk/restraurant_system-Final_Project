@@ -36,7 +36,11 @@ function AdminMenu() {
         throw new Error(data.message || "Failed to load menu.");
       }
 
-      setMenu(data.map(formatMenuItem));
+      setMenu(
+        data
+          .filter((item) => Boolean(item.is_available))
+          .map(formatMenuItem)
+      );
       setError("");
     } catch (error) {
       setError(error.message);
