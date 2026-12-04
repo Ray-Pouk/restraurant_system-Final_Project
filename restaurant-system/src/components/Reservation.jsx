@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import ReservationForm from "./ReservationForm";
 import ReservationList from "./ReservationList";
 import { useRestaurant } from "../context/RestaurantContext";
@@ -9,8 +10,9 @@ function Reservation() {
   const { user } = useAuth();
   const [confirmation, setConfirmation] = useState(null);
 
-  function handleBook(data) {
-    const saved = addReservation({ ...data, userId: user?.id ?? null });
+  async function handleBook(data) {
+    setConfirmation(null);
+    const saved = await addReservation(data);
     setConfirmation(saved);
   }
 
@@ -18,16 +20,22 @@ function Reservation() {
     <div>
       <h2>Book a Table</h2>
 
-      <ReservationForm submitLabel="Reserve Table" onSubmit={handleBook} />
+      {user ? (
+        <ReservationForm submitLabel="Reserve Table" onSubmit={handleBook} />
+      ) : (
+        <p>
+          <Link to="/login">Log in</Link> to book a table.
+        </p>
+      )}
 
-      {confirmation && (
+      {user && confirmation?.userId === user.id && (
         <div role="status">
-          <h3>Reservation Confirmed!</h3>
+          <h3>Reservation Received!</h3>
           <p>
             Thank you, {confirmation.name}. Your {confirmation.eventType}{" "}
             reservation for {confirmation.guests} on {confirmation.date} at{" "}
-            {confirmation.time} has been received. A confirmation has been
-            sent, and the restaurant will approve it shortly.
+            {confirmation.time} has been received. The restaurant will
+            approve it shortly.
           </p>
           <button onClick={() => setConfirmation(null)}>Dismiss</button>
         </div>

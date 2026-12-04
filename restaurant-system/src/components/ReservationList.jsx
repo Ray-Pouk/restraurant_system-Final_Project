@@ -9,6 +9,7 @@ function ReservationList() {
     useRestaurant();
   const { user } = useAuth();
   const [editingId, setEditingId] = useState(null);
+  const [error, setError] = useState("");
 
   // Soonest first
   const sorted = reservations
@@ -29,21 +30,28 @@ function ReservationList() {
     );
   }
 
-  function handleSave(id, changes) {
-    // An edited booking needs to be approved again
-    updateReservation(id, { ...changes, status: "Pending" });
+  // The server sets an edited booking back to Pending
+  async function handleSave(id, changes) {
+    await updateReservation(id, changes);
     setEditingId(null);
   }
 
-  function handleCancel(id) {
-    if (window.confirm("Cancel this reservation?")) {
-      cancelReservation(id);
+  async function handleCancel(id) {
+    if (!window.confirm("Cancel this reservation?")) return;
+
+    try {
+      setError("");
+      await cancelReservation(id);
+    } catch (requestError) {
+      setError(requestError.message);
     }
   }
 
   return (
     <div>
       <h2>My Reservations</h2>
+
+      {error && <p role="alert">{error}</p>}
 
       {sorted.length === 0 ? (
         <p>You don't have any reservations yet.</p>

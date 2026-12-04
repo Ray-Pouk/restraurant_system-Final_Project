@@ -46,22 +46,32 @@ function ReservationForm({ initialValues, submitLabel, onSubmit, onCancel }) {
     initialValues?.requirements ?? ""
   );
   const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const newErrors = validate({ date, time, guests });
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
 
-    onSubmit({
-      name: name.trim(),
-      date,
-      time,
-      guests,
-      eventType,
-      requirements: requirements.trim(),
-    });
+    setSaving(true);
+    try {
+      await onSubmit({
+        name: name.trim(),
+        date,
+        time,
+        guests,
+        eventType,
+        requirements: requirements.trim(),
+      });
+    } catch (error) {
+      // Keep what was typed so the customer can try again
+      setErrors({ form: error.message });
+      return;
+    } finally {
+      setSaving(false);
+    }
 
     // Clear the form after a new booking (not when editing)
     if (!initialValues) {
@@ -121,9 +131,7 @@ function ReservationForm({ initialValues, submitLabel, onSubmit, onCancel }) {
       >
         <option value="Regular">Regular Table</option>
         <option value="Birthday">Birthday</option>
-        <option value="Anniversary">Anniversary</option>
-        <option value="Business">Business Event</option>
-        <option value="Other">Other Special Event</option>
+        <option value="Corporate">Corporate Event</option>
       </select>
 
       {eventType !== "Regular" && (
@@ -135,7 +143,11 @@ function ReservationForm({ initialValues, submitLabel, onSubmit, onCancel }) {
         />
       )}
 
-      <button type="submit">{submitLabel}</button>
+      {errors.form && <p role="alert">{errors.form}</p>}
+
+      <button type="submit" disabled={saving}>
+        {saving ? "Saving..." : submitLabel}
+      </button>
       {onCancel && (
         <button type="button" onClick={onCancel}>
           Cancel Edit

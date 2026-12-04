@@ -2,9 +2,19 @@ import { useState } from "react";
 import { useRestaurant } from "../../context/RestaurantContext";
 
 function AdminReservations() {
-  const { reservations, updateReservation, cancelReservation } =
+  const { reservations, confirmReservation, cancelReservation } =
     useRestaurant();
   const [filter, setFilter] = useState("All");
+  const [error, setError] = useState("");
+
+  async function runAction(action, id) {
+    try {
+      setError("");
+      await action(id);
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }
 
   const visible = [...reservations]
     .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
@@ -18,9 +28,11 @@ function AdminReservations() {
       <select value={filter} onChange={(event) => setFilter(event.target.value)}>
         <option value="All">All</option>
         <option value="Pending">Pending</option>
-        <option value="Approved">Approved</option>
+        <option value="Confirmed">Confirmed</option>
         <option value="Cancelled">Cancelled</option>
       </select>
+
+      {error && <p role="alert">{error}</p>}
 
       {visible.length === 0 ? (
         <p>No reservations to show.</p>
@@ -40,7 +52,7 @@ function AdminReservations() {
 
             {r.status === "Pending" && (
               <button
-                onClick={() => updateReservation(r.id, { status: "Approved" })}
+                onClick={() => runAction(confirmReservation, r.id)}
               >
                 Approve
               </button>
@@ -49,7 +61,7 @@ function AdminReservations() {
               <button
                 onClick={() => {
                   if (window.confirm("Cancel this booking?")) {
-                    cancelReservation(r.id);
+                    runAction(cancelReservation, r.id);
                   }
                 }}
               >

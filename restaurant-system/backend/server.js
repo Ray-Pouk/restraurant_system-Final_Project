@@ -8,6 +8,7 @@ import userRoutes from "./routes/userRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import menuRoutes from "./routes/menuRoutes.js";
 import assistantRoutes from "./routes/assistantRoutes.js";
+import reservationRoutes from "./routes/reservationRoutes.js";
 import session from "express-session";
 import MySQLStoreFactory from "express-mysql-session";
 
@@ -54,6 +55,8 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/menu", menuRoutes);
 
 app.use("/api/assistant", assistantRoutes);
+
+app.use("/api/reservations", reservationRoutes);
 
 // Test API route
 app.get("/", (req, res) => {

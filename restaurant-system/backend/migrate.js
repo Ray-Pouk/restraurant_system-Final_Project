@@ -5,6 +5,7 @@ const columns = [
     ["users", "preferences", "JSON NULL"],
     ["menu_items", "is_special", "TINYINT(1) NOT NULL DEFAULT 0"],
     ["menu_items", "is_popular", "TINYINT(1) NOT NULL DEFAULT 0"],
+    ["reservations", "guest_name", "VARCHAR(100) NULL"],
 ];
 
 async function migrate() {

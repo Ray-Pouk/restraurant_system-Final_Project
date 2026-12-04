@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AdminMenu from "../components/admin/AdminMenu";
 import AdminOrders from "../components/admin/AdminOrders";
 import AdminAnalytics from "../components/admin/AdminAnalytics";
@@ -6,8 +6,13 @@ import AdminReservations from "../components/admin/AdminReservations";
 import { useRestaurant } from "../context/RestaurantContext";
 
 function AdminPage() {
-  const { orders, reservations } = useRestaurant();
+  const { orders, reservations, refreshReservations } = useRestaurant();
   const [tab, setTab] = useState("orders");
+
+  // Pick up bookings made since the app was loaded
+  useEffect(() => {
+    refreshReservations();
+  }, [refreshReservations]);
 
   const pendingOrders = orders.filter((o) => o.status === "Pending").length;
   const pendingReservations = reservations.filter(
