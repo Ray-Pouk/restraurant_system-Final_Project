@@ -1,18 +1,14 @@
 import { createContext, useContext } from "react";
 import useLocalStorage from "../hooks/useLocalStorage";
-import { initialMenu } from "../data/menuData";
 
 const RestaurantContext = createContext(null);
 
 export function RestaurantProvider({ children }) {
-  const [menu, setMenu] = useLocalStorage("srms_menu_v2", initialMenu);
   const [orders, setOrders] = useLocalStorage("srms_orders", []);
   const [reservations, setReservations] = useLocalStorage(
     "srms_reservations",
     []
   );
-
-  const [feedback, setFeedback] = useLocalStorage("srms_feedback", []);
 
   // ---- Menu ----
   function addMenuItem(item) {
@@ -71,27 +67,13 @@ export function RestaurantProvider({ children }) {
     updateReservation(id, { status: "Cancelled" });
   }
 
-  // ---- Feedback (one entry per order) ----
-  function addFeedback(data) {
-    const entry = { ...data, id: Date.now(), createdAt: new Date().toISOString() };
-    setFeedback((current) => [...current, entry]);
-    return entry;
-  }
-
   const value = {
-    menu,
-    addMenuItem,
-    updateMenuItem,
-    deleteMenuItem,
-    orders,
     addOrder,
     updateOrderStatus,
     reservations,
     addReservation,
     updateReservation,
     cancelReservation,
-    feedback,
-    addFeedback,
   };
 
   return (
