@@ -51,8 +51,8 @@ function Menu({ onAddToCart }) {
             : [],
 
           available: Boolean(item.is_available),
-          isSpecial: false,
-          popular: false,
+          isSpecial: Boolean(item.is_special),
+          popular: Boolean(item.is_popular),
         }));
 
         setMenuItems(formattedMenu);

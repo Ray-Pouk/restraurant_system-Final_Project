@@ -4,6 +4,7 @@ import { Routes, Route, useNavigate } from "react-router-dom";
 
 // Importing Nav
 import Navbar from "./components/Navbar";
+import AIAssistant from "./components/AIAssistant";
 
 // Importing Pages
 import Home from "./pages/Home";
@@ -217,6 +218,9 @@ function App() {
           }
         />
       </Routes>
+
+      {/* Floating chat, available on every page */}
+      <AIAssistant />
     </div>
   );
 

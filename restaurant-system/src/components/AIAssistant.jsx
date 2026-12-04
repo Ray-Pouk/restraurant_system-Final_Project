@@ -1,15 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { useAuth } from "../context/AuthContext";
-import { useRestaurant } from "../context/RestaurantContext";
-import { getAIResponse, suggestedQuestions } from "../data/aiResponses";
+import { suggestedQuestions } from "../data/aiResponses";
 import "./AIAssistant.css";
 
 function AIAssistant() {
-  const { menu, orders } = useRestaurant();
-  const { user } = useAuth();
-
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
+  const [isSending, setIsSending] = useState(false);
   const [messages, setMessages] = useState([
     {
       id: 1,
@@ -25,23 +21,43 @@ function AIAssistant() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isOpen]);
 
-  function sendMessage(text) {
-    const question = text.trim();
-    if (!question) return;
-
-    const reply = getAIResponse(question, {
-      menu,
-      // only this customer's orders (none for guests)
-      orders: orders.filter((o) => user && o.userId === user.id),
-      dietary: user?.preferences?.dietary ?? "None",
-    });
-
+  function addMessage(sender, text) {
     setMessages((current) => [
       ...current,
-      { id: Date.now(), sender: "user", text: question },
-      { id: Date.now() + 1, sender: "bot", text: reply },
+      { id: current.length + 1, sender, text },
     ]);
+  }
+
+  // Ask the backend, which answers using the database
+  async function sendMessage(text) {
+    const question = text.trim();
+    if (!question || isSending) return;
+
+    addMessage("user", question);
     setInput("");
+    setIsSending(true);
+
+    try {
+      const response = await fetch("http://localhost:5000/api/assistant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ question }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message);
+      }
+
+      addMessage("bot", data.reply);
+    } catch (error) {
+      console.error("Assistant error:", error);
+      addMessage("bot", "Sorry, I can't reach the assistant right now.");
+    } finally {
+      setIsSending(false);
+    }
   }
 
   function handleSubmit(event) {
@@ -77,6 +93,7 @@ function AIAssistant() {
               <button
                 key={question}
                 type="button"
+                disabled={isSending}
                 onClick={() => sendMessage(question)}
               >
                 {question}
@@ -91,7 +108,9 @@ function AIAssistant() {
               value={input}
               onChange={(event) => setInput(event.target.value)}
             />
-            <button type="submit">Send</button>
+            <button type="submit" disabled={isSending}>
+              Send
+            </button>
           </form>
         </div>
       )}

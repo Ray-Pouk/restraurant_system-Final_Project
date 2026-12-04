@@ -15,8 +15,8 @@ function formatMenuItem(item) {
       ? item.dietary_info.split(",").map((value) => value.trim())
       : [],
     available: Boolean(item.is_available),
-    isSpecial: false,
-    popular: false,
+    isSpecial: Boolean(item.is_special),
+    popular: Boolean(item.is_popular),
   };
 }
 
@@ -59,6 +59,8 @@ function AdminMenu() {
       price: item.price,
       dietary_info: item.dietary.join(","),
       is_available: item.available === false ? 0 : 1,
+      is_special: item.isSpecial ? 1 : 0,
+      is_popular: item.popular ? 1 : 0,
     };
   }
 

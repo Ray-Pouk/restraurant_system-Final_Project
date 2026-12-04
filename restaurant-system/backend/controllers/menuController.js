@@ -46,6 +46,8 @@ export async function createMenuItem(req, res) {
       dietary_info,
       image_url,
       is_available,
+      is_special,
+      is_popular,
     } = req.body;
 
     if (!name || !category || price === undefined || price === "") {
@@ -65,8 +67,8 @@ export async function createMenuItem(req, res) {
     const [result] = await db.query(
       `INSERT INTO menu_items
       (name, category, description, ingredients, price,
-       dietary_info, image_url, is_available)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+       dietary_info, image_url, is_available, is_special, is_popular)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         name,
         category,
@@ -76,6 +78,8 @@ export async function createMenuItem(req, res) {
         dietary_info || null,
         image_url || null,
         is_available === undefined ? 1 : Number(is_available),
+        Number(Boolean(is_special)),
+        Number(Boolean(is_popular)),
       ]
     );
 
@@ -101,7 +105,10 @@ export async function updateMenuItem(req, res) {
       "dietary_info",
       "image_url",
       "is_available",
+      "is_special",
+      "is_popular",
     ];
+    const flagFields = ["is_available", "is_special", "is_popular"];
 
     const updates = Object.entries(req.body).filter(([key]) =>
       allowedFields.includes(key)
@@ -127,15 +134,15 @@ export async function updateMenuItem(req, res) {
         return res.status(400).json({ message: "Invalid price." });
       }
 
-      if (key === "is_available" && ![0, 1, true, false].includes(value)) {
-        return res.status(400).json({ message: "Invalid availability value." });
+      if (flagFields.includes(key) && ![0, 1, true, false].includes(value)) {
+        return res.status(400).json({ message: `Invalid value for ${key}.` });
       }
     }
 
     const fields = updates.map(([key]) => `${key} = ?`).join(", ");
     const values = updates.map(([key, value]) => {
       if (key === "price") return Number(value);
-      if (key === "is_available") return Number(value);
+      if (flagFields.includes(key)) return Number(value);
       return value;
     });
 

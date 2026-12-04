@@ -7,6 +7,7 @@ import db from "./config/db.js";
 import userRoutes from "./routes/userRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import menuRoutes from "./routes/menuRoutes.js";
+import assistantRoutes from "./routes/assistantRoutes.js";
 import session from "express-session";
 import MySQLStoreFactory from "express-mysql-session";
 
@@ -16,13 +17,8 @@ dotenv.config();
 // Create MySQL session store
 const MySQLStore = MySQLStoreFactory(session);
 
-const sessionStore = new MySQLStore({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    createDatabaseTable: true,
-});
+// Share the database pool, so both use the same connection settings
+const sessionStore = new MySQLStore({ createDatabaseTable: true }, db);
 
 // Create Express application
 const app = express();
@@ -57,6 +53,8 @@ app.use("/api/orders", orderRoutes);
 
 app.use("/api/menu", menuRoutes);
 
+app.use("/api/assistant", assistantRoutes);
+
 // Test API route
 app.get("/", (req, res) => {
     res.send("Restaurant API is running!");
@@ -83,7 +81,13 @@ app.get("/api/health", async (req, res) => {
 // Start server
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, async () => {
+app.listen(PORT, async (listenError) => {
+    // Express 5 reports startup problems, such as a busy port, here
+    if (listenError) {
+        console.error(`Could not start on port ${PORT}:`, listenError.message);
+        process.exit(1);
+    }
+
     console.log(`Server running on port ${PORT}`);
 
     try {

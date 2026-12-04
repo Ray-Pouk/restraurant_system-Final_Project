@@ -14,6 +14,10 @@ const db = mysql.createPool({
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
+    // MySQL 8+ password login without TLS; only allowed for a local server
+    allowPublicKeyRetrieval: ["localhost", "127.0.0.1"].includes(
+        process.env.DB_HOST
+    ),
 });
 
 // Export database connection

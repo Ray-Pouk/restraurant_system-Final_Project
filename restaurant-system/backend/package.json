@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "migrate": "node migrate.js",
+    "seed": "node seedMenu.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
