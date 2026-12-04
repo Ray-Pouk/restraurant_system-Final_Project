@@ -187,3 +187,102 @@ export async function getMyOrders(req, res) {
         });
     }
 }
+
+// Get every customer order (admin)
+export async function getAllOrders(req, res) {
+    try {
+        const [orders] = await db.query(
+            `SELECT
+                o.order_id,
+                o.user_id,
+                o.order_type,
+                o.status,
+                o.total_amount,
+                o.delivery_address,
+                o.created_at,
+                u.full_name AS customer_name,
+                u.phone AS customer_phone
+             FROM orders o
+             LEFT JOIN users u ON o.user_id = u.user_id
+             ORDER BY o.created_at DESC`
+        );
+
+        // Attach ordered items
+        for (const order of orders) {
+            const [items] = await db.query(
+                `SELECT
+                    oi.item_id,
+                    mi.name,
+                    oi.quantity,
+                    oi.item_price
+                 FROM order_items oi
+                 JOIN menu_items mi ON oi.item_id = mi.item_id
+                 WHERE oi.order_id = ?`,
+                [order.order_id]
+            );
+
+            order.items = items;
+        }
+
+        res.json(orders);
+    } catch (error) {
+        console.error("Get all orders error:", error);
+
+        res.status(500).json({
+            message: "Failed to retrieve orders.",
+        });
+    }
+}
+
+// Update an order's status (admin)
+export async function updateOrderStatus(req, res) {
+    try {
+        const { orderId } = req.params;
+        const { status } = req.body;
+
+        const allowedStatuses = [
+            "Pending",
+            "Preparing",
+            "Ready",
+            "Completed",
+            "Cancelled",
+        ];
+
+        if (!Number.isInteger(Number(orderId)) || Number(orderId) <= 0) {
+            return res.status(400).json({
+                message: "Invalid order ID.",
+            });
+        }
+
+        if (!allowedStatuses.includes(status)) {
+            return res.status(400).json({
+                message: "Invalid order status.",
+            });
+        }
+
+        const [result] = await db.query(
+            `UPDATE orders
+             SET status = ?
+             WHERE order_id = ?`,
+            [status, Number(orderId)]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                message: "Order not found.",
+            });
+        }
+
+        res.json({
+            message: "Order status updated successfully.",
+            orderId: Number(orderId),
+            status,
+        });
+    } catch (error) {
+        console.error("Update order status error:", error);
+
+        res.status(500).json({
+            message: "Failed to update order status.",
+        });
+    }
+}
