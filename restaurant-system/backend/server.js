@@ -6,6 +6,7 @@ import dotenv from "dotenv";
 import db from "./config/db.js";
 import userRoutes from "./routes/userRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
+import menuRoutes from "./routes/menuRoutes.js";
 import session from "express-session";
 import MySQLStoreFactory from "express-mysql-session";
 
@@ -53,6 +54,8 @@ app.use(session({
 app.use("/api/users", userRoutes);
 
 app.use("/api/orders", orderRoutes);
+
+app.use("/api/menu", menuRoutes);
 
 // Test API route
 app.get("/", (req, res) => {

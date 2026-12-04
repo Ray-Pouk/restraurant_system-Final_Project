@@ -16,6 +16,7 @@ function MenuItemForm({ initialValues, submitLabel, onSubmit, onCancel }) {
     popular: initialValues?.popular ?? false,
   });
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   function handleChange(event) {
     const { name, value, type, checked } = event.target;
@@ -34,35 +35,49 @@ function MenuItemForm({ initialValues, submitLabel, onSubmit, onCancel }) {
     }));
   }
 
-  function handleSubmit(event) {
+  // Submit menu item
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const price = Number(form.price);
-    if (!form.name.trim()) return setError("Name is required.");
+
+    if (!form.name.trim()) {
+      return setError("Name is required.");
+    }
+
     if (!Number.isFinite(price) || price <= 0) {
       return setError("Price must be greater than 0.");
     }
 
     setError("");
-    onSubmit({
-      ...form,
-      name: form.name.trim(),
-      description: form.description.trim(),
-      ingredients: form.ingredients.trim(),
-      price: Math.round(price * 100) / 100,
-    });
+    setIsSubmitting(true);
 
-    if (!initialValues) {
-      setForm({
-        name: "",
-        category: "Mains",
-        description: "",
-        ingredients: "",
-        price: "",
-        dietary: [],
-        isSpecial: false,
-        popular: false,
+    try {
+      await onSubmit({
+        ...form,
+        name: form.name.trim(),
+        description: form.description.trim(),
+        ingredients: form.ingredients.trim(),
+        price: Math.round(price * 100) / 100,
       });
+
+      // Reset form after success
+      if (!initialValues) {
+        setForm({
+          name: "",
+          category: "Mains",
+          description: "",
+          ingredients: "",
+          price: "",
+          dietary: [],
+          isSpecial: false,
+          popular: false,
+        });
+      }
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -148,7 +163,9 @@ function MenuItemForm({ initialValues, submitLabel, onSubmit, onCancel }) {
 
       {error && <p role="alert">{error}</p>}
 
-      <button type="submit">{submitLabel}</button>
+      <button type="submit" disabled={isSubmitting}>
+        {isSubmitting ? "Saving..." : submitLabel}
+      </button>
       {onCancel && (
         <button type="button" onClick={onCancel}>
           Cancel
