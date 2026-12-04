@@ -36,6 +36,25 @@ async function createTables() {
     console.log("Restaurant tables are ready.");
 }
 
+// Customer ratings, one per order
+async function createFeedbackTable() {
+    await db.query(
+        `CREATE TABLE IF NOT EXISTS feedback (
+             feedback_id INT NOT NULL AUTO_INCREMENT,
+             order_id INT NOT NULL,
+             rating TINYINT UNSIGNED NOT NULL,
+             comment TEXT DEFAULT NULL,
+             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+             PRIMARY KEY (feedback_id),
+             UNIQUE KEY unique_order_feedback (order_id),
+             CONSTRAINT feedback_order_fk FOREIGN KEY (order_id)
+                 REFERENCES orders (order_id) ON DELETE CASCADE,
+             CONSTRAINT feedback_rating_check CHECK (rating BETWEEN 1 AND 5)
+         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`
+    );
+    console.log("Feedback table is ready.");
+}
+
 // Give upcoming bookings made before this change a table
 async function assignTables() {
     const [bookings] = await db.query(
@@ -73,6 +92,7 @@ async function assignTables() {
 async function migrate() {
     try {
         await createTables();
+        await createFeedbackTable();
 
         for (const [table, column, definition] of columns) {
             const [found] = await db.query(
