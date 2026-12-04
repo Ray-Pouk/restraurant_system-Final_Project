@@ -43,7 +43,6 @@ function CustomerAccount() {
           throw new Error(data.message || "Failed to load orders.");
         }
 
-        console.log("MySQL Order History:", data);
         // Convert database orders
         const formattedOrders = data.map((order) => ({
           ...order,
@@ -161,7 +160,11 @@ function CustomerAccount() {
       <div>
         <h2>My Order History</h2>
 
-        {myOrders.length > 0 ? (
+        {ordersLoading ? (
+          <p>Loading your orders...</p>
+        ) : ordersError ? (
+          <p>{ordersError}</p>
+        ) : myOrders.length > 0 ? (
           myOrders.map((order) => (
             <div key={order.orderNumber} className="card">
               <h3>Order #{order.orderNumber}</h3>
@@ -175,7 +178,6 @@ function CustomerAccount() {
                 </p>
               ))}
 
-              {/* Track order and submit feedback */}
               <OrderTracking order={order} />
             </div>
           ))

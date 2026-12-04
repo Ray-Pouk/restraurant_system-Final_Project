@@ -27,11 +27,13 @@ function OrderTracking({ order }) {
         ))}
       </ul>
 
-      {order.status === "Completed"
-        ? "Your order is complete. Enjoy your meal!"
-        : order.status === "Cancelled"
-          ? "This order has been cancelled."
-          : "This page updates automatically as the restaurant prepares your order."}
+      <p>
+        {order.status === "Completed"
+          ? "Your order is complete. Enjoy your meal!"
+          : order.status === "Cancelled"
+            ? "This order has been cancelled."
+            : "Refresh this page to check for order status updates."}
+      </p>
 
       <FeedbackForm order={order} />
     </div>
