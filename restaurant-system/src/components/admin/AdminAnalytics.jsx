@@ -9,8 +9,13 @@ const dayKey = (date) => date.toLocaleDateString("en-CA");
 // Old orders may lack createdAt; the order number is a timestamp.
 const orderDate = (order) => new Date(order.createdAt ?? order.orderNumber);
 
+// Calculate order total
 const orderTotal = (order) =>
-  order.items.reduce((sum, i) => sum + i.price * i.quantity, 0) * 1.05;
+  (order.items || []).reduce(
+    (sum, item) =>
+      sum + Number(item.price) * Number(item.quantity),
+    0
+  ) * 1.05;
 
 // A simple horizontal bar sized relative to the largest value
 function Bar({ value, max }) {
@@ -52,8 +57,9 @@ function AdminAnalytics() {
   // ---- Popular items (by quantity ordered) ----
   const itemTotals = {};
   orders.forEach((order) =>
-    order.items.forEach((item) => {
-      itemTotals[item.name] = (itemTotals[item.name] || 0) + item.quantity;
+    (order.items || []).forEach((item) => {
+      itemTotals[item.name] =
+        (itemTotals[item.name] || 0) + Number(item.quantity);
     })
   );
   const popular = Object.entries(itemTotals)

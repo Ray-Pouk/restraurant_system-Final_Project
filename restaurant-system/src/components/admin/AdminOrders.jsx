@@ -29,8 +29,8 @@ function AdminOrders() {
         <p>No orders to show.</p>
       ) : (
         visible.map((order) => {
-          const subtotal = order.items.reduce(
-            (total, item) => total + item.price * item.quantity,
+          const subtotal = (order.items || []).reduce(
+            (total, item) => total + Number(item.price) * Number(item.quantity),
             0
           );
 
@@ -45,8 +45,8 @@ function AdminOrders() {
                 <p>Address: {order.address}</p>
               )}
 
-              {order.items.map((item) => (
-                <p key={item.id}>
+              {(order.items || []).map((item, index) => (
+                <p key={item.id || index}>
                   {item.name} x {item.quantity}
                 </p>
               ))}

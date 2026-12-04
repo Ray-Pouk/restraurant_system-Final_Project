@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useRestaurant } from "../context/RestaurantContext";
+import OrderTracking from "./OrderTracking";
 
 function CustomerAccount() {
   const { user, updateProfile, updatePreferences } = useAuth();
@@ -55,7 +55,7 @@ function CustomerAccount() {
 
     setPreferencesSaved(true);
   }
-  
+
   // Save profile
   async function handleProfileSubmit(event) {
     event.preventDefault();
@@ -116,17 +116,18 @@ function CustomerAccount() {
           myOrders.map((order) => (
             <div key={order.orderNumber} className="card">
               <h3>Order #{order.orderNumber}</h3>
-              <p>Status: {order.status}</p>
-              <Link to={`/orders/${order.orderNumber}`}>
-                Track order / leave feedback
-              </Link>
+
               <h4>Items Ordered:</h4>
+
               {order.items.map((item) => (
                 <p key={item.id}>
                   {item.name} x {item.quantity} - $
                   {(item.price * item.quantity).toFixed(2)}
                 </p>
               ))}
+
+              {/* Track order and submit feedback */}
+              <OrderTracking order={order} />
             </div>
           ))
         ) : (

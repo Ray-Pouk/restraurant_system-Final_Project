@@ -16,6 +16,7 @@ import LoginPage from "./pages/LoginPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminPage from "./pages/AdminPage";
 import { useRestaurant } from "./context/RestaurantContext";
+import { useAuth } from "./context/AuthContext";
 
 function App() {
   const [cart, setCart] = useState([]);
@@ -24,6 +25,7 @@ function App() {
   const navigate = useNavigate();
   const { addOrder, updateOrderStatus: updateRestaurantOrderStatus } =
     useRestaurant();
+  const { user } = useAuth();
 
   // Add items to cart
   function addToCart(item) {
@@ -67,9 +69,15 @@ function App() {
 
   // Place an order
   function placeOrder(newOrder) {
-    const completedOrder = addOrder(newOrder);
+    const completedOrder = addOrder({
+      ...newOrder,
 
-    // Update the order state and history
+      // Save customer information
+      userId: user?.id || null,
+      customerName: user?.name || newOrder.customerName,
+    });
+
+    // Update order state and history
     setOrder(completedOrder);
     setOrderHistory((currentHistory) => [
       ...currentHistory,
