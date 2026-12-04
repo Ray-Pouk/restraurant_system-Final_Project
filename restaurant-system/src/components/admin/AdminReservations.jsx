@@ -44,6 +44,7 @@ function AdminReservations() {
             </h3>
             <p>
               {r.name} - {r.guests} guest{r.guests === 1 ? "" : "s"}
+              {r.tableNumber ? ` - Table ${r.tableNumber}` : ""}
             </p>
             {r.requirements && <p>Special requirements: {r.requirements}</p>}
             <p>

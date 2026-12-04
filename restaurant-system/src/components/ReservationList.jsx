@@ -73,6 +73,9 @@ function ReservationList() {
                 </h3>
                 <p>Name: {reservation.name}</p>
                 <p>Guests: {reservation.guests}</p>
+                {reservation.tableNumber && reservation.status !== "Cancelled" && (
+                  <p>Table: {reservation.tableNumber}</p>
+                )}
                 {reservation.requirements && (
                   <p>Special requirements: {reservation.requirements}</p>
                 )}
