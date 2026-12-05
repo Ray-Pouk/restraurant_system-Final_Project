@@ -1,21 +1,6 @@
-import { useState } from "react";
-import { useRestaurant } from "../../context/RestaurantContext";
+import { useCallback, useEffect, useState } from "react";
 
-const DAYS = 7;
-
-// Local date as YYYY-MM-DD
-const dayKey = (date) => date.toLocaleDateString("en-CA");
-
-// Old orders may lack createdAt; the order number is a timestamp.
-const orderDate = (order) => new Date(order.createdAt ?? order.orderNumber);
-
-// Calculate order total
-const orderTotal = (order) =>
-  (order.items || []).reduce(
-    (sum, item) =>
-      sum + Number(item.price) * Number(item.quantity),
-    0
-  ) * 1.05;
+const ANALYTICS_URL = "http://localhost:5000/api/analytics";
 
 // A simple horizontal bar sized relative to the largest value
 function Bar({ value, max }) {
@@ -36,94 +21,102 @@ function Bar({ value, max }) {
 }
 
 function AdminAnalytics() {
-  const { orders, feedback } = useRestaurant();
-  const [now] = useState(() => new Date()); // fixed when the tab is opened
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
 
-  // ---- Orders per day (last 7 days, oldest first) ----
-  const days = Array.from({ length: DAYS }, (_, i) => {
-    const date = new Date(now);
-    date.setDate(date.getDate() - (DAYS - 1 - i));
-    return { key: dayKey(date), label: date.toDateString().slice(0, 10), count: 0 };
-  });
-  orders.forEach((order) => {
-    const day = days.find((d) => d.key === dayKey(orderDate(order)));
-    if (day) day.count += 1;
-  });
-  const weekOrders = days.reduce((sum, d) => sum + d.count, 0);
-  const maxDay = Math.max(...days.map((d) => d.count));
+  // Load the figures from MySQL
+  const loadAnalytics = useCallback(async () => {
+    try {
+      const response = await fetch(ANALYTICS_URL, { credentials: "include" });
+      const result = await response.json();
 
-  const revenue = orders.reduce((sum, o) => sum + orderTotal(o), 0);
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to load analytics.");
+      }
 
-  // ---- Popular items (by quantity ordered) ----
-  const itemTotals = {};
-  orders.forEach((order) =>
-    (order.items || []).forEach((item) => {
-      itemTotals[item.name] =
-        (itemTotals[item.name] || 0) + Number(item.quantity);
-    })
-  );
-  const popular = Object.entries(itemTotals)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5);
-  const maxItem = popular.length ? popular[0][1] : 0;
+      setData(result);
+      setError("");
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }, []);
 
-  // ---- Feedback summary ----
-  const average = feedback.length
-    ? feedback.reduce((sum, f) => sum + f.rating, 0) / feedback.length
-    : 0;
-  const positive = feedback.filter((f) => f.rating >= 4).length;
-  const neutral = feedback.filter((f) => f.rating === 3).length;
-  const negative = feedback.filter((f) => f.rating <= 2).length;
-  const recent = [...feedback].reverse().slice(0, 5);
+  useEffect(() => {
+    loadAnalytics();
+  }, [loadAnalytics]);
+
+  if (!data) {
+    return (
+      <div>
+        <h2>Analytics</h2>
+        {error ? (
+          <>
+            <p role="alert">{error}</p>
+            <button onClick={loadAnalytics}>Try Again</button>
+          </>
+        ) : (
+          <p>Loading analytics...</p>
+        )}
+      </div>
+    );
+  }
+
+  const { days, popularItems, feedback } = data;
+  const maxDay = Math.max(...days.map((day) => day.orders));
+  const maxItem = popularItems[0]?.quantity ?? 0;
 
   return (
     <div>
       <h2>Analytics</h2>
 
+      <button onClick={loadAnalytics}>Refresh</button>
+      {error && <p role="alert">{error}</p>}
+
       <p>
-        Total orders: <strong>{orders.length}</strong> · Last 7 days:{" "}
-        <strong>{weekOrders}</strong> · Revenue (incl. GST):{" "}
-        <strong>${revenue.toFixed(2)}</strong>
+        Total orders: <strong>{data.totalOrders}</strong> · Last 7 days:{" "}
+        <strong>{data.weekOrders}</strong> · Revenue (incl. GST):{" "}
+        <strong>${data.revenue.toFixed(2)}</strong>
       </p>
 
       <h3>Orders per Day (last 7 days)</h3>
       {days.map((day) => (
-        <div key={day.key}>
-          {day.label}: <Bar value={day.count} max={maxDay} /> {day.count}
+        <div key={day.date}>
+          {day.label}: <Bar value={day.orders} max={maxDay} /> {day.orders}
         </div>
       ))}
 
       <h3>Most Popular Items</h3>
-      {popular.length === 0 ? (
+      {popularItems.length === 0 ? (
         <p>No orders yet.</p>
       ) : (
-        popular.map(([name, quantity]) => (
-          <div key={name}>
-            {name}: <Bar value={quantity} max={maxItem} /> {quantity} ordered
+        popularItems.map((item) => (
+          <div key={item.name}>
+            {item.name}: <Bar value={item.quantity} max={maxItem} />{" "}
+            {item.quantity} ordered
           </div>
         ))
       )}
 
       <h3>Customer Feedback</h3>
-      {feedback.length === 0 ? (
+      {feedback.total === 0 ? (
         <p>No feedback yet. Customers can rate an order from its tracking page.</p>
       ) : (
         <>
           <p>
-            Average rating: <strong>{average.toFixed(1)} / 5</strong> from{" "}
-            {feedback.length} review{feedback.length === 1 ? "" : "s"}
+            Average rating: <strong>{feedback.average.toFixed(1)} / 5</strong>{" "}
+            from {feedback.total} review{feedback.total === 1 ? "" : "s"}
           </p>
           <p>
-            Positive (4-5): {positive} · Neutral (3): {neutral} · Negative
-            (1-2): {negative}
+            Positive (4-5): {feedback.positive} · Neutral (3):{" "}
+            {feedback.neutral} · Negative (1-2): {feedback.negative}
           </p>
 
           <h4>Recent comments</h4>
-          {recent.map((f) => (
-            <p key={f.id}>
-              {"★".repeat(f.rating)}
-              {"☆".repeat(5 - f.rating)} {f.customerName}
-              {f.comment ? `: "${f.comment}"` : ""}
+          {feedback.recent.map((review) => (
+            <p key={review.id}>
+              {"★".repeat(review.rating)}
+              {"☆".repeat(5 - review.rating)} {review.customerName} (order #
+              {review.orderId}){review.comment ? `: "${review.comment}"` : ""}
             </p>
           ))}
         </>
