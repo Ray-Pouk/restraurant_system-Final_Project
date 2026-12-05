@@ -8,6 +8,7 @@ const columns = [
     ["menu_items", "is_popular", "TINYINT(1) NOT NULL DEFAULT 0"],
     ["reservations", "guest_name", "VARCHAR(100) NULL"],
     ["reservations", "table_id", "INT NULL"],
+    ["menu_items", "is_deleted", "TINYINT(1) NOT NULL DEFAULT 0"],
 ];
 
 // Starting floor plan: [table number, seats]

@@ -36,11 +36,8 @@ function AdminMenu() {
         throw new Error(data.message || "Failed to load menu.");
       }
 
-      setMenu(
-        data
-          .filter((item) => Boolean(item.is_available))
-          .map(formatMenuItem)
-      );
+      // Sold-out items stay listed so they can be made available again
+      setMenu(data.map(formatMenuItem));
       setError("");
     } catch (error) {
       setError(error.message);
@@ -62,7 +59,6 @@ function AdminMenu() {
       ingredients: item.ingredients,
       price: item.price,
       dietary_info: item.dietary.join(","),
-      is_available: item.available === false ? 0 : 1,
       is_special: item.isSpecial ? 1 : 0,
       is_popular: item.popular ? 1 : 0,
     };
@@ -105,6 +101,15 @@ function AdminMenu() {
     await fetchMenu();
   }
 
+  // Run a button action and show a message if it fails
+  async function runAction(action, item) {
+    try {
+      await action(item);
+    } catch (actionError) {
+      alert(actionError.message);
+    }
+  }
+
   // Change item availability
   async function handleAvailability(item) {
     const response = await fetch(
@@ -128,9 +133,9 @@ function AdminMenu() {
     await fetchMenu();
   }
 
-  // Hide menu item
+  // Delete menu item
   async function handleDelete(item) {
-    if (!window.confirm(`Remove "${item.name}" from the menu?`)) {
+    if (!window.confirm(`Permanently delete "${item.name}" from the menu?`)) {
       return;
     }
 
@@ -202,7 +207,7 @@ function AdminMenu() {
                   </strong>
                 </p>
 
-                <button onClick={() => handleAvailability(item)}>
+                <button onClick={() => runAction(handleAvailability, item)}>
                   {item.available ? "Mark Sold Out" : "Mark Available"}
                 </button>
 
@@ -210,7 +215,7 @@ function AdminMenu() {
                   Edit
                 </button>
 
-                <button onClick={() => handleDelete(item)}>
+                <button onClick={() => runAction(handleDelete, item)}>
                   Delete
                 </button>
               </>

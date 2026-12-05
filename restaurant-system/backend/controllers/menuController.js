@@ -5,7 +5,7 @@ import db from "../config/db.js";
 export async function getMenu(req, res) {
   try {
     const [items] = await db.query(
-      "SELECT * FROM menu_items ORDER BY item_id ASC"
+      "SELECT * FROM menu_items WHERE is_deleted = 0 ORDER BY item_id ASC"
     );
 
     res.json(items);
@@ -19,7 +19,7 @@ export async function getMenu(req, res) {
 export async function getMenuItem(req, res) {
   try {
     const [items] = await db.query(
-      "SELECT * FROM menu_items WHERE item_id = ?",
+      "SELECT * FROM menu_items WHERE item_id = ? AND is_deleted = 0",
       [req.params.id]
     );
 
@@ -121,7 +121,7 @@ export async function updateMenuItem(req, res) {
     }
 
     const [existing] = await db.query(
-      "SELECT item_id FROM menu_items WHERE item_id = ?",
+      "SELECT item_id FROM menu_items WHERE item_id = ? AND is_deleted = 0",
       [req.params.id]
     );
 
@@ -158,11 +158,12 @@ export async function updateMenuItem(req, res) {
   }
 }
 
-// Hide menu item
+// Delete menu item. The row is kept so past orders can still show its name.
 export async function deleteMenuItem(req, res) {
   try {
     const [result] = await db.query(
-      "UPDATE menu_items SET is_available = 0 WHERE item_id = ?",
+      `UPDATE menu_items SET is_deleted = 1, is_available = 0
+       WHERE item_id = ? AND is_deleted = 0`,
       [req.params.id]
     );
 

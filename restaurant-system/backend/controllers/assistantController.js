@@ -12,6 +12,7 @@ async function loadMenu() {
          FROM menu_items mi
          LEFT JOIN order_items oi ON oi.item_id = mi.item_id
          LEFT JOIN orders o ON o.order_id = oi.order_id
+         WHERE mi.is_deleted = 0
          GROUP BY mi.item_id
          ORDER BY mi.item_id`
     );
