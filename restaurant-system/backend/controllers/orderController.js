@@ -1,5 +1,6 @@
 
 import db from "../config/db.js";
+import { calculateTotals } from "../../src/data/pricing.js";
 
 // Save a new customer order
 export async function createOrder(req, res) {
@@ -7,7 +8,7 @@ export async function createOrder(req, res) {
 
     try {
         const userId = req.session.userId;
-        const { orderType, items, deliveryAddress, totalAmount } = req.body;
+        const { orderType, items, deliveryAddress } = req.body;
 
         // Check order details
         if (!["pickup", "delivery"].includes(orderType)) {
@@ -73,21 +74,13 @@ export async function createOrder(req, res) {
             menuItems.map((item) => [item.item_id, Number(item.price)])
         );
 
-        // Calculate item subtotal using database prices
-        const subtotal = items.reduce((total, item) => {
-            return total + menuMap.get(Number(item.id)) * Number(item.quantity);
-        }, 0);
-
-        // Use the checkout total supplied by the frontend
-        const finalTotal = Number(totalAmount);
-
-        if (!Number.isFinite(finalTotal) || finalTotal < subtotal - 0.01) {
-            await connection.rollback();
-
-            return res.status(400).json({
-                message: "Invalid order total.",
-            });
-        }
+        // Calculate the totals on the server, using database prices
+        const totals = calculateTotals(
+            items.map((item) => ({
+                price: menuMap.get(Number(item.id)),
+                quantity: item.quantity,
+            }))
+        );
 
         // Save the main order
         const [orderResult] = await connection.query(
@@ -97,7 +90,7 @@ export async function createOrder(req, res) {
             [
                 userId,
                 orderType,
-                finalTotal,
+                totals.total,
                 orderType === "delivery" ? deliveryAddress.trim() : null,
             ]
         );
@@ -126,7 +119,9 @@ export async function createOrder(req, res) {
             message: "Order saved successfully!",
             orderId,
             status: "Pending",
-            totalAmount: finalTotal,
+            subtotal: totals.subtotal,
+            tax: totals.tax,
+            totalAmount: totals.total,
         });
     } catch (error) {
         await connection.rollback();

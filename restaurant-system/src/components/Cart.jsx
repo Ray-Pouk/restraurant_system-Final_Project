@@ -1,10 +1,8 @@
 
+import { calculateTotals } from "../data/pricing";
+
 function Cart({ cart, totalItems, onRemove, onUpdateQuantity }) {
-  // Calculate subtotal
-  const subtotal = cart.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0
-  );
+  const { subtotal, tax, total } = calculateTotals(cart);
 
   return (
     <div>
@@ -55,7 +53,9 @@ function Cart({ cart, totalItems, onRemove, onUpdateQuantity }) {
             </div>
           ))}
 
-          <h3>Subtotal: ${subtotal.toFixed(2)}</h3>
+          <p>Subtotal: ${subtotal.toFixed(2)}</p>
+          <p>GST (5%): ${tax.toFixed(2)}</p>
+          <h3>Total: ${total.toFixed(2)}</h3>
         </>
       )}
     </div>

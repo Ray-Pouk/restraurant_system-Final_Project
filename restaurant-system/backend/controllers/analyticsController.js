@@ -1,7 +1,7 @@
 import db from "../config/db.js";
+import { GST_RATE } from "../../src/data/pricing.js";
 
 const DAYS = 7;
-const GST_RATE = 0.05;
 
 // Cancelled orders are left out of every sales figure
 const NOT_CANCELLED = "o.status <> 'Cancelled'";
@@ -11,14 +11,21 @@ export async function getAnalytics(req, res) {
     try {
         const [[totals], [days], [popularItems], [ratings], [recent]] =
             await Promise.all([
-                // All-time order count and sales, using the prices paid
+                // All-time order count and revenue, with GST rounded per order
                 db.query(
                     `SELECT
-                        COUNT(DISTINCT o.order_id) AS orders,
-                        COALESCE(SUM(oi.quantity * oi.item_price), 0) AS sales
-                     FROM orders o
-                     LEFT JOIN order_items oi ON oi.order_id = o.order_id
-                     WHERE ${NOT_CANCELLED}`
+                        COUNT(*) AS orders,
+                        COALESCE(SUM(order_total), 0) AS revenue
+                     FROM (
+                        SELECT ROUND(
+                            COALESCE(SUM(oi.quantity * oi.item_price), 0) * ?, 2
+                        ) AS order_total
+                        FROM orders o
+                        LEFT JOIN order_items oi ON oi.order_id = o.order_id
+                        WHERE ${NOT_CANCELLED}
+                        GROUP BY o.order_id
+                     ) AS per_order`,
+                    [1 + GST_RATE]
                 ),
 
                 // The last 7 days, including days with no orders
@@ -87,7 +94,7 @@ export async function getAnalytics(req, res) {
         res.json({
             totalOrders: Number(totals[0].orders),
             weekOrders: daily.reduce((sum, day) => sum + day.orders, 0),
-            revenue: Number(totals[0].sales) * (1 + GST_RATE),
+            revenue: Number(totals[0].revenue),
             days: daily,
             popularItems: popularItems.map((item) => ({
                 name: item.name,

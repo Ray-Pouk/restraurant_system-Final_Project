@@ -72,12 +72,6 @@ function App() {
   // Save order in MySQL
   async function placeOrder(newOrder) {
     try {
-      // Calculate cart subtotal
-      const totalAmount = newOrder.items.reduce(
-        (total, item) => total + Number(item.price) * item.quantity,
-        0
-      );
-
       // Send order to backend
       const response = await fetch("http://localhost:5000/api/orders", {
         method: "POST",
@@ -88,7 +82,6 @@ function App() {
         body: JSON.stringify({
           orderType: newOrder.orderType.toLowerCase(),
           deliveryAddress: newOrder.address,
-          totalAmount,
           items: newOrder.items.map((item) => ({
             id: item.id,
             quantity: item.quantity,
@@ -108,6 +101,8 @@ function App() {
         ...newOrder,
         orderNumber: data.orderId,
         status: data.status,
+        subtotal: data.subtotal,
+        tax: data.tax,
         totalAmount: data.totalAmount,
       };
 

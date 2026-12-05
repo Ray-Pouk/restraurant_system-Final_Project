@@ -178,6 +178,10 @@ function CustomerAccount() {
                 </p>
               ))}
 
+              <p>
+                <strong>Total (incl. GST): ${order.totalAmount.toFixed(2)}</strong>
+              </p>
+
               <OrderTracking order={order} />
             </div>
           ))

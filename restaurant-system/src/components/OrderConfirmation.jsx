@@ -1,16 +1,7 @@
 
 function OrderConfirmation({ order, onNewOrder }) {
-  // Calculate subtotal
-  const subtotal = order.items.reduce(
-    (total, item) => total + item.price * item.quantity,
-    0
-  );
-
-  // Example GST rate (5%)
-  const tax = subtotal * 0.05;
-
-  // Calculate final total
-  const total = subtotal + tax;
+  // Totals calculated and saved by the server
+  const { subtotal, tax, totalAmount } = order;
 
   return (
     <div className="card">
@@ -47,7 +38,7 @@ function OrderConfirmation({ order, onNewOrder }) {
 
       <p>GST (5%): ${tax.toFixed(2)}</p>
 
-      <h3>Total: ${total.toFixed(2)}</h3>
+      <h3>Total: ${totalAmount.toFixed(2)}</h3>
 
       <button onClick={onNewOrder}>
         Place Another Order
