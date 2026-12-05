@@ -51,6 +51,9 @@ export async function registerUser(req, res) {
             ]
         );
 
+        // Log the new customer in right away
+        req.session.userId = result.insertId;
+
         // Send success response
         res.status(201).json({
             message: "Account created successfully!",
