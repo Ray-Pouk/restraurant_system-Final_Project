@@ -1,5 +1,5 @@
 
-import { Routes, Route, useNavigate } from "react-router-dom";
+import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 
 // Importing Nav
 import Navbar from "./components/Navbar";
@@ -12,7 +12,7 @@ import Home from "./pages/Home";
 import MenuPage from "./pages/MenuPage";
 import CartPage from "./pages/CartPage";
 import ReservationPage from "./pages/ReservationPage";
-import AccountPage from "./pages/AccountPage";
+import ProfilePage from "./pages/ProfilePage";
 import OrderConfirmationPage from "./pages/OrderConfirmationPage";
 import LoginPage from "./pages/LoginPage";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -187,11 +187,13 @@ function App() {
             element={<ReservationPage />}
           />
 
+          <Route path="/account" element={<Navigate to="/profile" replace />} />
+
           <Route
-            path="/account"
+            path="/profile"
             element={
               <ProtectedRoute>
-                <AccountPage orders={orderHistory} />
+                <ProfilePage />
               </ProtectedRoute>
             }
           />

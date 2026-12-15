@@ -15,7 +15,7 @@ function LoginPage() {
     const location = useLocation();
 
     const redirectTo =
-        location.state?.from || (isAdmin ? "/admin" : "/account");
+        location.state?.from || (isAdmin ? "/admin" : "/profile");
 
     const [mode, setMode] = useState("login");
 

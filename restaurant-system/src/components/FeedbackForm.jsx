@@ -1,6 +1,14 @@
 
 import { useEffect, useState } from "react";
 
+const RATING_LABELS = {
+  1: "1 – Terrible",
+  2: "2 – Poor",
+  3: "3 – Okay",
+  4: "4 – Good",
+  5: "5 – Excellent",
+};
+
 // Customer submits feedback
 function FeedbackForm({ order }) {
   const [rating, setRating] = useState(5);
@@ -90,35 +98,45 @@ function FeedbackForm({ order }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h3>How was your order?</h3>
+    <form onSubmit={handleSubmit} className="feedback-form">
+      <p className="muted">How was Order #{order.orderNumber}?</p>
 
       {error && <p role="alert">{error}</p>}
 
       {success && <p>Feedback submitted successfully!</p>}
 
-      <label>Rating: </label>
-      <select
-        value={rating}
-        onChange={(event) => setRating(Number(event.target.value))}
-      >
-        <option value={5}>5 - Excellent</option>
-        <option value={4}>4 - Good</option>
-        <option value={3}>3 - Okay</option>
-        <option value={2}>2 - Poor</option>
-        <option value={1}>1 - Terrible</option>
-      </select>
+      <p className="field-label">Rating</p>
+      <div className="rating-row" role="radiogroup" aria-label="Rating">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            aria-checked={rating === n}
+            className={`rating-dot${rating === n ? " active" : ""}`}
+            onClick={() => setRating(n)}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
 
+      <label className="field-label" htmlFor="feedback-comment">
+        Tell us more (optional)
+      </label>
       <textarea
-        placeholder="Tell us more (optional)"
+        id="feedback-comment"
         value={comment}
         onChange={(event) => setComment(event.target.value)}
         rows={3}
       />
 
-      <button type="submit" disabled={submitting}>
-        {submitting ? "Submitting..." : "Submit Feedback"}
-      </button>
+      <div className="feedback-actions">
+        <button type="submit" disabled={submitting}>
+          {submitting ? "Submitting..." : "Submit feedback"}
+        </button>
+        <span className="muted">{RATING_LABELS[rating]}</span>
+      </div>
     </form>
   );
 }

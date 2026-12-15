@@ -20,7 +20,7 @@ function Navbar({ cartCount = 0 }) {
         <li><NavLink to="/reservations" className="nav-link">Reservations</NavLink></li>
 
         {isLoggedIn && (
-          <li><NavLink to="/account" className="nav-link">Account</NavLink></li>
+          <li><NavLink to="/profile" className="nav-link">Profile</NavLink></li>
         )}
         {isAdmin && (
           <li><NavLink to="/admin" className="nav-link">Admin</NavLink></li>
