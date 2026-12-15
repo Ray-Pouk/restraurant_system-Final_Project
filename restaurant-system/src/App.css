@@ -7,6 +7,14 @@
   --text: #222;
   --muted: #666;
   --border: #e2d9cf;
+  --cream: #fbf6ea;
+  --olive: #3a4a28;
+  --tomato: #b83a26;
+  --blush: #e9b8a8;
+  --font-script: "Pinyon Script", cursive;
+  --font-logo: "Jost", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "Lato", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
 }
 
@@ -18,7 +26,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-body);
   line-height: 1.5;
 }
 
@@ -26,6 +34,8 @@ h1,
 h2,
 h3,
 h4 {
+  font-family: var(--font-heading);
+  font-weight: 600;
   line-height: 1.25;
   margin: 0 0 0.5rem;
 }
@@ -68,6 +78,7 @@ hr {
 
 .navbar h2 {
   margin: 0;
+  letter-spacing: 0.02em;
   font-size: 1.3rem;
 }
 
@@ -345,4 +356,176 @@ button:disabled {
   margin: 0 0 0.5rem;
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+/* Home page */
+.home-hero {
+  background-size: cover;
+  background-position: center;
+}
+
+.home-hero-overlay {
+  background: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.6));
+  color: #fff;
+  text-align: center;
+  padding: 6rem 1rem;
+}
+
+.home-hero-overlay h1 {
+  font-size: 2.8rem;
+}
+
+.home-hero-overlay p {
+  font-size: 1.2rem;
+  margin: 0 0 1.2rem;
+}
+
+.home-hero-overlay button {
+  padding: 0.7rem 1.4rem;
+  margin: 0.3rem;
+}
+
+.button-light {
+  background: #fff;
+  color: var(--accent);
+}
+
+.button-light:hover:not(:disabled) {
+  background: #f3e6da;
+}
+
+.home-content {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+.home-section {
+  margin-bottom: 2rem;
+}
+
+.home-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.home-info .card {
+  margin-bottom: 0;
+}
+
+/* Footer */
+.footer {
+  background: #2b1d14;
+  color: #eadfd4;
+  padding: 2rem 1rem 6rem;
+  margin-top: 2rem;
+}
+
+.footer-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+.footer h3,
+.footer h4 {
+  color: #fff;
+}
+
+.footer p {
+  margin: 0.2rem 0;
+}
+
+.footer-copy {
+  text-align: center;
+  margin-top: 1.5rem !important;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+/* Fonts: form controls don't inherit the body font by default */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.home-hero-overlay h1 {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Logo ---------- */
+/* One font-size on .logo scales the whole lockup; everything inside is in em. */
+.logo {
+  --logo-color: var(--olive);
+  --logo-accent: var(--tomato);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
+  font-size: 52px;
+  line-height: 1;
+  color: var(--logo-color);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.logo-dark {
+  --logo-color: var(--cream);
+  --logo-accent: var(--blush);
+}
+
+.logo-script {
+  font-family: var(--font-script);
+  font-size: 1em;
+  line-height: 1.1;
+}
+
+.logo-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.08em;
+  padding-top: 0.14em;
+}
+
+.logo-table {
+  font-family: var(--font-logo);
+  font-weight: 500;
+  font-size: 0.24em;
+  letter-spacing: 0.5em;
+  margin-right: -0.5em; /* cancel the trailing letter-spacing */
+}
+
+.logo-rule {
+  display: block;
+  width: 100%;
+  height: max(0.02em, 1px);
+  background: var(--logo-accent);
+}
+
+.logo-sprig {
+  display: block;
+  width: 0.96em;
+  height: auto;
+}
+
+a.logo:hover {
+  opacity: 0.85;
+  text-decoration: none;
+}
+
+a.logo:focus-visible {
+  outline: 2px solid var(--tomato);
+  outline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+  .logo {
+    font-size: 44px;
+  }
 }

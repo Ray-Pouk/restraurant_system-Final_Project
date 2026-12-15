@@ -3,6 +3,7 @@ import { Routes, Route, useNavigate } from "react-router-dom";
 
 // Importing Nav
 import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
 import AIAssistant from "./components/AIAssistant";
 
 // Importing Pages
@@ -154,7 +155,7 @@ function App() {
       <Navbar cartCount={totalItems} />
 
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Home onAddToCart={addToCart} />} />
 
         <Route
           path="/login"
@@ -218,6 +219,8 @@ function App() {
 
         <Route path="*" element={<NotFound />} />
       </Routes>
+
+      <Footer />
 
       {/* Floating chat, available on every page */}
       <AIAssistant />

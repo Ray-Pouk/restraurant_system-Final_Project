@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import Logo from "./Logo";
 
 function Navbar({ cartCount = 0 }) {
   const { user, isLoggedIn, isAdmin, logout } = useAuth();
@@ -12,10 +13,9 @@ function Navbar({ cartCount = 0 }) {
 
   return (
     <nav className="navbar">
-      <h2>My Restaurant</h2>
+      <Logo variant="dark" />
 
       <ul>
-        <li><Link to="/">Home</Link></li>
         <li><Link to="/menu">Menu</Link></li>
         <li>
           <Link to="/cart">
