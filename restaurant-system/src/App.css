@@ -597,3 +597,56 @@ a.logo:focus-visible {
     font-size: 44px;
   }
 }
+
+/* Reservations: form on the left, hours card on the right */
+.reservation-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 2rem;
+  align-items: start;
+}
+
+.hours-card {
+  position: sticky;
+  top: 6.5rem;
+  background: var(--olive);
+  color: var(--cream);
+  border-radius: var(--radius);
+  padding: 1.8rem;
+  box-shadow: var(--shadow);
+}
+
+.hours-card h2 {
+  color: var(--cream);
+  margin-bottom: 1rem;
+}
+
+.hours-row {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 0.8rem;
+}
+
+.hours-row span:first-child {
+  font-weight: 700;
+}
+
+.hours-card hr {
+  border-top-color: rgba(251, 246, 234, 0.25);
+  margin: 1.2rem 0;
+}
+
+.hours-contact {
+  margin: 0.2rem 0;
+  color: var(--blush);
+}
+
+@media (max-width: 800px) {
+  .reservation-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .hours-card {
+    position: static;
+  }
+}

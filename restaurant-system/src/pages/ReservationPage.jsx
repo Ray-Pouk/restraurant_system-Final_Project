@@ -1,17 +1,21 @@
-
 import Reservation from "../components/Reservation";
+import HoursCard from "../components/HoursCard";
 
 function ReservationPage() {
   return (
-    <div>
-      <h1>Make a Reservation</h1>
+    <div className="reservation-layout">
+      <div>
+        <h1>Make a Reservation</h1>
 
-      <p>
-        Book a table with us and let us know
-        about your special occasion.
-      </p>
+        <p>
+          Book a table with us and let us know
+          about your special occasion.
+        </p>
 
-      <Reservation />
+        <Reservation />
+      </div>
+
+      <HoursCard />
     </div>
   );
 }
