@@ -11,8 +11,6 @@ function CartPage({
 }) {
   return (
     <div>
-      <h1>Shopping Cart</h1>
-
       <Cart
         cart={cart}
         totalItems={totalItems}

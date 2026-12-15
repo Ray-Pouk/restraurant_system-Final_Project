@@ -4,6 +4,7 @@ import { Routes, Route, useNavigate } from "react-router-dom";
 // Importing Nav
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import PageLayout from "./components/PageLayout";
 import AIAssistant from "./components/AIAssistant";
 
 // Importing Pages
@@ -157,67 +158,69 @@ function App() {
       <Routes>
         <Route path="/" element={<Home onAddToCart={addToCart} />} />
 
-        <Route
-          path="/login"
-          element={<LoginPage />}
-        />
+        <Route element={<PageLayout />}>
+          <Route
+            path="/login"
+            element={<LoginPage />}
+          />
 
-        <Route
-          path="/menu"
-          element={<MenuPage onAddToCart={addToCart} />}
-        />
+          <Route
+            path="/menu"
+            element={<MenuPage onAddToCart={addToCart} />}
+          />
 
-        <Route
-          path="/cart"
-          element={
-            <CartPage
-              cart={cart}
-              totalItems={totalItems}
-              onRemove={removeFromCart}
-              onUpdateQuantity={updateQuantity}
-              onPlaceOrder={placeOrder}
-            />
-          }
-        />
+          <Route
+            path="/cart"
+            element={
+              <CartPage
+                cart={cart}
+                totalItems={totalItems}
+                onRemove={removeFromCart}
+                onUpdateQuantity={updateQuantity}
+                onPlaceOrder={placeOrder}
+              />
+            }
+          />
 
-        <Route
-          path="/reservations"
-          element={<ReservationPage />}
-        />
+          <Route
+            path="/reservations"
+            element={<ReservationPage />}
+          />
 
-        <Route
-          path="/account"
-          element={
-            <ProtectedRoute>
-              <AccountPage orders={orderHistory} />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/account"
+            element={
+              <ProtectedRoute>
+                <AccountPage orders={orderHistory} />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/order-confirmation"
-          element={
-            <OrderConfirmationPage
-              order={order}
-              onNewOrder={() => {
-                setOrder(null);
-                navigate("/menu");
-              }}
-              onUpdateStatus={updateOrderStatus}
-            />
-          }
-        />
+          <Route
+            path="/order-confirmation"
+            element={
+              <OrderConfirmationPage
+                order={order}
+                onNewOrder={() => {
+                  setOrder(null);
+                  navigate("/menu");
+                }}
+                onUpdateStatus={updateOrderStatus}
+              />
+            }
+          />
 
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute adminOnly>
-              <AdminPage />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute adminOnly>
+                <AdminPage />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route path="*" element={<NotFound />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
       </Routes>
 
       <Footer />

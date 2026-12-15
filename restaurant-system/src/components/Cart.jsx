@@ -1,13 +1,11 @@
 
 import { calculateTotals } from "../data/pricing";
 
-function Cart({ cart, totalItems, onRemove, onUpdateQuantity }) {
+function Cart({ cart, onRemove, onUpdateQuantity }) {
   const { subtotal, tax, total } = calculateTotals(cart);
 
   return (
     <div>
-      <h2>Shopping Cart ({totalItems})</h2>
-
       {cart.length === 0 ? (
         <p>Your shopping cart is empty.</p>
       ) : (

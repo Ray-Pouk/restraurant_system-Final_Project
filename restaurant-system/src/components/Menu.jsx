@@ -99,8 +99,6 @@ function Menu({ onAddToCart }) {
   // Display menu
   return (
     <div>
-      <h2>Our Menu</h2>
-
       {loading ? (
         <p>Loading menu...</p>
       ) : error ? (
