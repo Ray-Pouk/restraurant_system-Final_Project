@@ -607,8 +607,6 @@ a.logo:focus-visible {
 }
 
 .hours-card {
-  position: sticky;
-  top: 6.5rem;
   background: var(--olive);
   color: var(--cream);
   border-radius: var(--radius);
