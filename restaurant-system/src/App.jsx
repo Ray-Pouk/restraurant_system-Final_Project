@@ -1,5 +1,4 @@
 
-import { useState } from "react";
 import { Routes, Route, useNavigate } from "react-router-dom";
 
 // Importing Nav
@@ -16,11 +15,15 @@ import OrderConfirmationPage from "./pages/OrderConfirmationPage";
 import LoginPage from "./pages/LoginPage";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminPage from "./pages/AdminPage";
+import NotFound from "./pages/NotFound";
+import useLocalStorage from "./hooks/useLocalStorage";
+import { useState } from "react";
 import { useRestaurant } from "./context/RestaurantContext";
 import { useAuth } from "./context/AuthContext";
 
 function App() {
-  const [cart, setCart] = useState([]);
+  // Cart is saved in localStorage so it survives a page refresh
+  const [cart, setCart] = useLocalStorage("cart", []);
   const [order, setOrder] = useState(null);
   const [orderHistory, setOrderHistory] = useState([]);
   const navigate = useNavigate();
@@ -148,7 +151,7 @@ function App() {
   // Render the application
   return (
     <div>
-      <Navbar />
+      <Navbar cartCount={totalItems} />
 
       <Routes>
         <Route path="/" element={<Home />} />
@@ -212,6 +215,8 @@ function App() {
             </ProtectedRoute>
           }
         />
+
+        <Route path="*" element={<NotFound />} />
       </Routes>
 
       {/* Floating chat, available on every page */}
