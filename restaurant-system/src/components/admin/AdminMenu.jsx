@@ -17,6 +17,7 @@ function formatMenuItem(item) {
     available: Boolean(item.is_available),
     isSpecial: Boolean(item.is_special),
     popular: Boolean(item.is_popular),
+    imageUrl: item.image_url || "",
   };
 }
 
@@ -61,6 +62,7 @@ function AdminMenu() {
       dietary_info: item.dietary.join(","),
       is_special: item.isSpecial ? 1 : 0,
       is_popular: item.popular ? 1 : 0,
+      image_url: item.imageUrl ? item.imageUrl.trim() : null,
     };
   }
 

@@ -14,6 +14,7 @@ function MenuItemForm({ initialValues, submitLabel, onSubmit, onCancel }) {
     dietary: initialValues?.dietary ?? [],
     isSpecial: initialValues?.isSpecial ?? false,
     popular: initialValues?.popular ?? false,
+    imageUrl: initialValues?.imageUrl ?? "",
   });
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -72,6 +73,7 @@ function MenuItemForm({ initialValues, submitLabel, onSubmit, onCancel }) {
           dietary: [],
           isSpecial: false,
           popular: false,
+          imageUrl: "",
         });
       }
     } catch (error) {
@@ -128,6 +130,24 @@ function MenuItemForm({ initialValues, submitLabel, onSubmit, onCancel }) {
         onChange={handleChange}
         required
       />
+
+      <input
+        type="text"
+        name="imageUrl"
+        placeholder="Photo URL or path (e.g. /images/pasta.webp)"
+        value={form.imageUrl}
+        onChange={handleChange}
+      />
+
+      {form.imageUrl && (
+        <img
+          className="image-preview"
+          src={form.imageUrl}
+          alt="Preview"
+          onError={(e) => (e.currentTarget.style.display = "none")}
+          onLoad={(e) => (e.currentTarget.style.display = "block")}
+        />
+      )}
 
       <div>
         {DIETARY_OPTIONS.map((option) => (

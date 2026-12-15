@@ -1,6 +1,24 @@
+import { useState } from "react";
+
 function MenuItem({ item, onAddToCart }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const showImage = item.imageUrl && !imageFailed;
+
   return (
     <div className="card">
+      {showImage ? (
+        <img
+          className="card-image"
+          src={item.imageUrl}
+          alt={item.name}
+          loading="lazy"
+          onError={() => setImageFailed(true)}
+        />
+      ) : (
+        <div className="card-image card-image-placeholder" aria-hidden="true">
+          🍽️
+        </div>
+      )}
       <h3>
         {item.name}
         {item.isSpecial && " ⭐ Today's Special"}

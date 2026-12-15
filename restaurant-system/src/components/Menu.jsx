@@ -53,6 +53,7 @@ function Menu({ onAddToCart }) {
           available: Boolean(item.is_available),
           isSpecial: Boolean(item.is_special),
           popular: Boolean(item.is_popular),
+          imageUrl: item.image_url || "",
         }));
 
         setMenuItems(formattedMenu);
