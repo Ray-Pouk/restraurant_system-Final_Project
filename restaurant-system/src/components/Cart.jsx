@@ -1,62 +1,47 @@
-
-import { calculateTotals } from "../data/pricing";
-
 function Cart({ cart, onRemove, onUpdateQuantity }) {
-  const { subtotal, tax, total } = calculateTotals(cart);
-
   return (
-    <div>
-      {cart.length === 0 ? (
-        <p>Your shopping cart is empty.</p>
-      ) : (
-        <>
-          {cart.map((item) => (
-            <div key={item.id} className="card">
-              <h3>{item.name}</h3>
+    <ul className="cart-list">
+      {cart.map((item) => (
+        <li key={item.id} className="cart-row">
+          <div className="cart-row-info">
+            <h3>{item.name}</h3>
+            <p className="muted">${item.price.toFixed(2)} each</p>
+          </div>
 
-              <p>Price: ${item.price.toFixed(2)}</p>
+          <div className="qty-control">
+            <button
+              type="button"
+              className="qty-btn"
+              aria-label={`Decrease ${item.name}`}
+              onClick={() => onUpdateQuantity(item.id, -1)}
+            >
+              −
+            </button>
+            <span className="qty-value">{item.quantity}</span>
+            <button
+              type="button"
+              className="qty-btn"
+              aria-label={`Increase ${item.name}`}
+              onClick={() => onUpdateQuantity(item.id, 1)}
+            >
+              +
+            </button>
+          </div>
 
-              <p>
-                Quantity: {item.quantity}
-              </p>
+          <strong className="cart-row-total">
+            ${(item.price * item.quantity).toFixed(2)}
+          </strong>
 
-              <p>
-                Item Total: $
-                {(item.price * item.quantity).toFixed(2)}
-              </p>
-
-              {/* Quantity Controls */}
-              <button
-                onClick={() => onUpdateQuantity(item.id, -1)}
-              >
-                -
-              </button>
-
-              <span> {item.quantity} </span>
-
-              <button
-                onClick={() => onUpdateQuantity(item.id, 1)}
-              >
-                +
-              </button>
-
-              {/* Remove Item */}
-              <button
-                onClick={() => onRemove(item.id)}
-              >
-                Remove
-              </button>
-
-              <hr />
-            </div>
-          ))}
-
-          <p>Subtotal: ${subtotal.toFixed(2)}</p>
-          <p>GST (5%): ${tax.toFixed(2)}</p>
-          <h3>Total: ${total.toFixed(2)}</h3>
-        </>
-      )}
-    </div>
+          <button
+            type="button"
+            className="link-button"
+            onClick={() => onRemove(item.id)}
+          >
+            Remove
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }
 

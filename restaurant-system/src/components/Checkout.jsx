@@ -2,10 +2,11 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { Link } from "react-router-dom";
+import { calculateTotals } from "../data/pricing";
 
-function Checkout({ cart, onPlaceOrder }) {
+function Checkout({ cart, orderType, onPlaceOrder }) {
+  const { subtotal, tax, total } = calculateTotals(cart);
   const { user } = useAuth();
-  const [orderType, setOrderType] = useState("Pickup");
   const [name, setName] = useState(user?.name ?? "");
   const [phone, setPhone] = useState(user?.phone ?? "");
   const [address, setAddress] = useState("");
@@ -48,15 +49,26 @@ function Checkout({ cart, onPlaceOrder }) {
   }
 
   return (
-    <div className="card">
-      <h2>Checkout</h2>
+    <aside className="card summary-card">
+      <h2>Summary</h2>
 
-      <form onSubmit={handleSubmit}>
-        <h3>Customer Information</h3>
+      <div className="summary-line">
+        <span>Subtotal</span>
+        <span>${subtotal.toFixed(2)}</span>
+      </div>
+      <div className="summary-line">
+        <span>GST (5%)</span>
+        <span>${tax.toFixed(2)}</span>
+      </div>
+      <div className="summary-line summary-total">
+        <strong>Total</strong>
+        <strong>${total.toFixed(2)}</strong>
+      </div>
 
-        <p>
+      <form onSubmit={handleSubmit} className="summary-form">
+        <p className="muted">
           {user
-            ? `Ordering as ${user.name}. Your order will appear in your order history.`
+            ? `Ordering as ${user.name}.`
             : (
               <>
                 Please <Link to="/login">log in</Link> to place your order.
@@ -68,7 +80,8 @@ function Checkout({ cart, onPlaceOrder }) {
 
         <input
           type="text"
-          placeholder="Full Name"
+          placeholder="Full name"
+          aria-label="Full name"
           value={name}
           onChange={(event) => setName(event.target.value)}
           required
@@ -76,45 +89,45 @@ function Checkout({ cart, onPlaceOrder }) {
 
         <input
           type="tel"
-          placeholder="Phone Number"
+          placeholder="Phone number"
+          aria-label="Phone number"
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
           required
         />
         {errors.phone && <p role="alert">{errors.phone}</p>}
 
-        <h3>Order Type</h3>
-
-        <select
-          value={orderType}
-          onChange={(event) => setOrderType(event.target.value)}
-        >
-          <option value="Pickup">Pickup</option>
-          <option value="Delivery">Delivery</option>
-        </select>
-
         {orderType === "Delivery" && (
-          <div>
-            <h3>Delivery Address</h3>
-
+          <>
             <input
               type="text"
-              placeholder="Enter Delivery Address"
+              placeholder="Delivery address"
+              aria-label="Delivery address"
               value={address}
               onChange={(event) => setAddress(event.target.value)}
               required
             />
             {errors.address && <p role="alert">{errors.address}</p>}
-          </div>
+          </>
         )}
 
         {errors.cart && <p role="alert">{errors.cart}</p>}
 
-        <button type="submit" disabled={cart.length === 0 || !user}>
-          Place Order
+        <p className="muted">
+          {orderType === "Pickup"
+            ? "Pay at the counter when you pick up."
+            : "Pay when your order is delivered."}
+        </p>
+
+        <button
+          type="submit"
+          className="btn-block"
+          disabled={cart.length === 0 || !user}
+        >
+          Place order
         </button>
       </form>
-    </div>
+    </aside>
   );
 }
 

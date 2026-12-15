@@ -174,7 +174,6 @@ function App() {
             element={
               <CartPage
                 cart={cart}
-                totalItems={totalItems}
                 onRemove={removeFromCart}
                 onUpdateQuantity={updateQuantity}
                 onPlaceOrder={placeOrder}
