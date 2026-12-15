@@ -24,6 +24,7 @@ function formatMenuItem(item) {
 function AdminMenu() {
   const [menu, setMenu] = useState([]);
   const [editingId, setEditingId] = useState(null);
+  const [categoryFilter, setCategoryFilter] = useState("All");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -158,75 +159,122 @@ function AdminMenu() {
     await fetchMenu();
   }
 
+  const CATEGORY_FILTERS = ["All", "Starters", "Mains", "Desserts", "Beverages"];
+  const visibleMenu = menu.filter(
+    (item) => categoryFilter === "All" || item.category === categoryFilter
+  );
+
   // Display menu management
   return (
     <div>
-      <h2>Manage Menu</h2>
+      <h2 className="section-title">Manage menu</h2>
+      <p className="section-sub">
+        Add dishes on the left. Changes show in the list as you make them.
+      </p>
 
-      <h3>Add New Item</h3>
+      <div className="menu-admin-layout">
+        <div className="card add-item-card">
+          <h3>Add new item</h3>
+          <MenuItemForm submitLabel="Add Item" onSubmit={handleAdd} />
+        </div>
 
-      <MenuItemForm
-        submitLabel="Add Item"
-        onSubmit={handleAdd}
-      />
+        <div>
+          <h3>Current menu ({menu.length} items)</h3>
 
-      <h3>Current Menu ({menu.length} items)</h3>
-
-      {loading ? (
-        <p>Loading menu...</p>
-      ) : error ? (
-        <p>{error}</p>
-      ) : menu.length === 0 ? (
-        <p>No menu items found.</p>
-      ) : (
-        menu.map((item) => (
-          <div key={item.id} className="card">
-            {editingId === item.id ? (
-              <MenuItemForm
-                initialValues={item}
-                submitLabel="Save Changes"
-                onSubmit={(changes) =>
-                  handleUpdate(item.id, changes)
-                }
-                onCancel={() => setEditingId(null)}
-              />
-            ) : (
-              <>
-                <h4>
-                  {item.name} - ${item.price.toFixed(2)} ({item.category})
-                </h4>
-
-                <p>{item.description}</p>
-
-                {item.dietary.length > 0 && (
-                  <p>Dietary: {item.dietary.join(", ")}</p>
-                )}
-
-                <p>
-                  Availability:{" "}
-                  <strong>
-                    {item.available ? "Available" : "Sold out"}
-                  </strong>
-                </p>
-
-                <button onClick={() => runAction(handleAvailability, item)}>
-                  {item.available ? "Mark Sold Out" : "Mark Available"}
-                </button>
-
-                <button onClick={() => setEditingId(item.id)}>
-                  Edit
-                </button>
-
-                <button onClick={() => runAction(handleDelete, item)}>
-                  Delete
-                </button>
-              </>
-            )}
-
-            <hr />
+          <div className="pill-row">
+            {CATEGORY_FILTERS.map((name) => (
+              <button
+                key={name}
+                type="button"
+                className={`pill pill-sm${categoryFilter === name ? " active" : ""}`}
+                onClick={() => setCategoryFilter(name)}
+              >
+                {name}
+              </button>
+            ))}
           </div>
-        ))
-      )}
+
+          {loading ? (
+            <p>Loading menu...</p>
+          ) : error ? (
+            <p role="alert">{error}</p>
+          ) : visibleMenu.length === 0 ? (
+            <p className="empty-state">No menu items found.</p>
+          ) : (
+            <div className="menu-list">
+              {visibleMenu.map((item) =>
+                editingId === item.id ? (
+                  <div key={item.id} className="card">
+                    <MenuItemForm
+                      initialValues={item}
+                      submitLabel="Save Changes"
+                      onSubmit={(changes) => handleUpdate(item.id, changes)}
+                      onCancel={() => setEditingId(null)}
+                    />
+                  </div>
+                ) : (
+                  <div
+                    key={item.id}
+                    className={`menu-row${item.available ? "" : " sold-out"}`}
+                  >
+                    <div className="menu-row-main">
+                      <h4>
+                        {item.name}
+                        <span className="menu-row-cat">{item.category}</span>
+                      </h4>
+
+                      <div className="badges">
+                        {!item.available && (
+                          <span className="badge badge-soldout">Sold out</span>
+                        )}
+                        {item.isSpecial && (
+                          <span className="badge badge-special">Today's special</span>
+                        )}
+                        {item.popular && (
+                          <span className="badge badge-popular">Popular</span>
+                        )}
+                        {item.dietary.map((d) => (
+                          <span
+                            key={d}
+                            className={`badge badge-${d.toLowerCase()}`}
+                          >
+                            {d}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <strong className="menu-row-price">
+                      ${item.price.toFixed(2)}
+                    </strong>
+
+                    <div className="menu-row-actions">
+                      <button
+                        className="btn-sm btn-outline"
+                        onClick={() => runAction(handleAvailability, item)}
+                      >
+                        {item.available ? "Mark sold out" : "Mark available"}
+                      </button>
+                      <button
+                        className="btn-sm btn-outline"
+                        onClick={() => setEditingId(item.id)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className="btn-sm btn-danger"
+                        onClick={() => runAction(handleDelete, item)}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                )
+              )}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

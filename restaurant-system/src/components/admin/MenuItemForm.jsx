@@ -84,60 +84,80 @@ function MenuItemForm({ initialValues, submitLabel, onSubmit, onCancel }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input
-        type="text"
-        name="name"
-        placeholder="Item name"
-        value={form.name}
-        onChange={handleChange}
-        required
-      />
+    <form className="menu-form" onSubmit={handleSubmit}>
+      <label className="field">
+        <span className="field-label">Item name</span>
+        <input
+          type="text"
+          name="name"
+          placeholder="e.g. Bruschetta"
+          value={form.name}
+          onChange={handleChange}
+          required
+        />
+      </label>
 
-      <select name="category" value={form.category} onChange={handleChange}>
-        {CATEGORIES.map((c) => (
-          <option key={c} value={c}>
-            {c}
-          </option>
-        ))}
-      </select>
+      <div className="field-row">
+        <label className="field">
+          <span className="field-label">Category</span>
+          <select name="category" value={form.category} onChange={handleChange}>
+            {CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </label>
 
-      <input
-        type="number"
-        name="price"
-        step="0.01"
-        min="0.01"
-        placeholder="Price"
-        value={form.price}
-        onChange={handleChange}
-        required
-      />
+        <label className="field">
+          <span className="field-label">Price</span>
+          <input
+            type="number"
+            name="price"
+            step="0.01"
+            min="0.01"
+            placeholder="0.00"
+            value={form.price}
+            onChange={handleChange}
+            required
+          />
+        </label>
+      </div>
 
-      <input
-        type="text"
-        name="description"
-        placeholder="Description"
-        value={form.description}
-        onChange={handleChange}
-        required
-      />
+      <label className="field">
+        <span className="field-label">Description</span>
+        <input
+          type="text"
+          name="description"
+          placeholder="One line for the menu"
+          value={form.description}
+          onChange={handleChange}
+          required
+        />
+      </label>
 
-      <input
-        type="text"
-        name="ingredients"
-        placeholder="Ingredients (comma separated)"
-        value={form.ingredients}
-        onChange={handleChange}
-        required
-      />
+      <label className="field">
+        <span className="field-label">Ingredients</span>
+        <input
+          type="text"
+          name="ingredients"
+          placeholder="Comma separated"
+          value={form.ingredients}
+          onChange={handleChange}
+          required
+        />
+      </label>
 
-      <input
-        type="text"
-        name="imageUrl"
-        placeholder="Photo URL or path (e.g. /images/pasta.webp)"
-        value={form.imageUrl}
-        onChange={handleChange}
-      />
+      <label className="field">
+        <span className="field-label">Photo URL or path</span>
+        <input
+          type="text"
+          name="imageUrl"
+          placeholder="/images/pasta.webp"
+          value={form.imageUrl}
+          onChange={handleChange}
+        />
+      </label>
 
       {form.imageUrl && (
         <img
@@ -149,48 +169,52 @@ function MenuItemForm({ initialValues, submitLabel, onSubmit, onCancel }) {
         />
       )}
 
-      <div>
-        {DIETARY_OPTIONS.map((option) => (
-          <label key={option}>
+      <div className="field">
+        <span className="field-label">Tags</span>
+        <div className="tag-row">
+          {DIETARY_OPTIONS.map((option) => (
+            <label key={option} className="tag-check">
+              <input
+                type="checkbox"
+                checked={form.dietary.includes(option)}
+                onChange={() => toggleDietary(option)}
+              />
+              {option}
+            </label>
+          ))}
+          <label className="tag-check">
             <input
               type="checkbox"
-              checked={form.dietary.includes(option)}
-              onChange={() => toggleDietary(option)}
+              name="isSpecial"
+              checked={form.isSpecial}
+              onChange={handleChange}
             />
-            {option}{" "}
+            Today's special
           </label>
-        ))}
+          <label className="tag-check">
+            <input
+              type="checkbox"
+              name="popular"
+              checked={form.popular}
+              onChange={handleChange}
+            />
+            Popular
+          </label>
+        </div>
       </div>
-
-      <label>
-        <input
-          type="checkbox"
-          name="isSpecial"
-          checked={form.isSpecial}
-          onChange={handleChange}
-        />
-        Today's special{" "}
-      </label>
-      <label>
-        <input
-          type="checkbox"
-          name="popular"
-          checked={form.popular}
-          onChange={handleChange}
-        />
-        Popular
-      </label>
 
       {error && <p role="alert">{error}</p>}
 
-      <button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "Saving..." : submitLabel}
-      </button>
-      {onCancel && (
-        <button type="button" onClick={onCancel}>
-          Cancel
+      <div className="form-actions">
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Saving..." : submitLabel}
         </button>
-      )}
+        {onCancel && (
+          <button type="button" className="btn-outline" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+      </div>
     </form>
   );
 }

@@ -2,24 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 
 const ANALYTICS_URL = "http://localhost:5000/api/analytics";
 
-// A simple horizontal bar sized relative to the largest value
-function Bar({ value, max }) {
-  const width = max > 0 ? (value / max) * 100 : 0;
-  return (
-    <span
-      style={{
-        display: "inline-block",
-        height: "12px",
-        width: `${width}%`,
-        maxWidth: "250px",
-        minWidth: value > 0 ? "4px" : 0,
-        background: "#b5451b",
-        verticalAlign: "middle",
-      }}
-    />
-  );
-}
-
 function AdminAnalytics() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -48,7 +30,7 @@ function AdminAnalytics() {
   if (!data) {
     return (
       <div>
-        <h2>Analytics</h2>
+        <h2 className="section-title">Analytics</h2>
         {error ? (
           <>
             <p role="alert">{error}</p>
@@ -62,65 +44,147 @@ function AdminAnalytics() {
   }
 
   const { days, popularItems, feedback } = data;
-  const maxDay = Math.max(...days.map((day) => day.orders));
+  const maxDay = Math.max(1, ...days.map((day) => day.orders));
   const maxItem = popularItems[0]?.quantity ?? 0;
+  const maxFeedback = Math.max(1, feedback.positive, feedback.neutral, feedback.negative);
 
   return (
     <div>
-      <h2>Analytics</h2>
+      <div className="section-header">
+        <div>
+          <h2 className="section-title">Analytics</h2>
+          <p className="section-sub">
+            How orders, items and feedback are trending.
+          </p>
+        </div>
+        <button className="btn-outline" onClick={loadAnalytics}>
+          ↻ Refresh
+        </button>
+      </div>
 
-      <button onClick={loadAnalytics}>Refresh</button>
       {error && <p role="alert">{error}</p>}
 
-      <p>
-        Total orders: <strong>{data.totalOrders}</strong> · Last 7 days:{" "}
-        <strong>{data.weekOrders}</strong> · Revenue (incl. GST):{" "}
-        <strong>${data.revenue.toFixed(2)}</strong>
-      </p>
-
-      <h3>Orders per Day (last 7 days)</h3>
-      {days.map((day) => (
-        <div key={day.date}>
-          {day.label}: <Bar value={day.orders} max={maxDay} /> {day.orders}
+      <div className="stat-grid">
+        <div className="card stat-card">
+          <p className="stat-label">Total orders</p>
+          <p className="stat-value">{data.totalOrders}</p>
+          <p className="stat-note">All time</p>
         </div>
-      ))}
+        <div className="card stat-card">
+          <p className="stat-label">Last 7 days</p>
+          <p className="stat-value">{data.weekOrders}</p>
+          <p className="stat-note">Orders placed</p>
+        </div>
+        <div className="card stat-card">
+          <p className="stat-label">Revenue</p>
+          <p className="stat-value">${data.revenue.toFixed(2)}</p>
+          <p className="stat-note">Incl. GST</p>
+        </div>
+        <div className="card stat-card">
+          <p className="stat-label">Average rating</p>
+          <p className="stat-value">
+            {feedback.total > 0 ? `${feedback.average.toFixed(1)} / 5` : "—"}
+          </p>
+          <p className="stat-note">
+            From {feedback.total} review{feedback.total === 1 ? "" : "s"}
+          </p>
+        </div>
+      </div>
 
-      <h3>Most Popular Items</h3>
-      {popularItems.length === 0 ? (
-        <p>No orders yet.</p>
-      ) : (
-        popularItems.map((item) => (
-          <div key={item.name}>
-            {item.name}: <Bar value={item.quantity} max={maxItem} />{" "}
-            {item.quantity} ordered
+      <div className="analytics-grid">
+        <div className="card">
+          <h3>Orders per day</h3>
+          <div className="column-chart">
+            {days.map((day) => (
+              <div key={day.date} className="column">
+                <span className="column-value">{day.orders}</span>
+                <div className="column-track">
+                  <div
+                    className="column-bar"
+                    style={{ height: `${(day.orders / maxDay) * 100}%` }}
+                  />
+                </div>
+                <span className="column-label">{day.label}</span>
+              </div>
+            ))}
           </div>
-        ))
-      )}
+        </div>
 
-      <h3>Customer Feedback</h3>
-      {feedback.total === 0 ? (
-        <p>No feedback yet. Customers can rate an order from its tracking page.</p>
-      ) : (
-        <>
-          <p>
-            Average rating: <strong>{feedback.average.toFixed(1)} / 5</strong>{" "}
-            from {feedback.total} review{feedback.total === 1 ? "" : "s"}
-          </p>
-          <p>
-            Positive (4-5): {feedback.positive} · Neutral (3):{" "}
-            {feedback.neutral} · Negative (1-2): {feedback.negative}
-          </p>
+        <div className="card">
+          <h3>Most popular items</h3>
+          {popularItems.length === 0 ? (
+            <p className="empty-state">No orders yet.</p>
+          ) : (
+            popularItems.map((item) => (
+              <div key={item.name} className="bar-row">
+                <span>{item.name}</span>
+                <div className="bar-track">
+                  <div
+                    className="bar-fill"
+                    style={{ width: `${(item.quantity / maxItem) * 100}%` }}
+                  />
+                </div>
+                <strong>{item.quantity}</strong>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
 
-          <h4>Recent comments</h4>
-          {feedback.recent.map((review) => (
-            <p key={review.id}>
-              {"★".repeat(review.rating)}
-              {"☆".repeat(5 - review.rating)} {review.customerName} (order #
-              {review.orderId}){review.comment ? `: "${review.comment}"` : ""}
+      <div className="card feedback-card">
+        <div>
+          <h3>Customer feedback</h3>
+          {feedback.total === 0 ? (
+            <p className="empty-state">
+              No feedback yet. Customers can rate an order from its tracking page.
             </p>
-          ))}
-        </>
-      )}
+          ) : (
+            <>
+              <p className="big-rating">
+                {feedback.average.toFixed(1)}{" "}
+                <span>
+                  / 5 from {feedback.total} review{feedback.total === 1 ? "" : "s"}
+                </span>
+              </p>
+
+              {[
+                ["Positive (4–5)", feedback.positive],
+                ["Neutral (3)", feedback.neutral],
+                ["Negative (1–2)", feedback.negative],
+              ].map(([label, count]) => (
+                <div key={label} className="bar-row">
+                  <span>{label}</span>
+                  <div className="bar-track">
+                    <div
+                      className="bar-fill bar-fill-olive"
+                      style={{ width: `${(count / maxFeedback) * 100}%` }}
+                    />
+                  </div>
+                  <strong>{count}</strong>
+                </div>
+              ))}
+            </>
+          )}
+        </div>
+
+        <div>
+          <h3>Recent comments</h3>
+          {feedback.recent.length === 0 ? (
+            <p className="empty-state">No comments yet.</p>
+          ) : (
+            feedback.recent.map((review) => (
+              <div key={review.id} className="comment-row">
+                <span>
+                  {review.comment ? `“${review.comment}”` : "No comment left"}
+                </span>
+                <span className="muted small">
+                  {review.customerName} · {review.rating}/5 · order #{review.orderId}
+                </span>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
     </div>
   );
 }
