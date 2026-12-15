@@ -283,3 +283,66 @@ button:disabled {
   border-radius: 8px;
   object-fit: cover;
 }
+
+/* Category tabs */
+.category-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.category-tab {
+  margin: 0;
+  padding: 0.45rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.category-tab:hover:not(:disabled) {
+  background: #f3e6da;
+}
+
+.category-tab.active,
+.category-tab.active:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* Badges */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+  min-height: 1.4rem;
+}
+
+.badge {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #eee;
+  color: #444;
+}
+
+.badge-special { background: #fff1c2; color: #7a5b00; }
+.badge-popular { background: #ffe0d6; color: #a23512; }
+.badge-vegetarian { background: #e3f3df; color: #2f6b25; }
+.badge-vegan { background: #d5efe0; color: #1d6a43; }
+.badge-gluten-free { background: #e4ecf8; color: #2c4f8a; }
+
+.card-description {
+  margin: 0 0 0.3rem;
+}
+
+.card-ingredients {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}

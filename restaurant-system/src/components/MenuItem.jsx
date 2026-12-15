@@ -19,20 +19,22 @@ function MenuItem({ item, onAddToCart }) {
           🍽️
         </div>
       )}
-      <h3>
-        {item.name}
-        {item.isSpecial && " ⭐ Today's Special"}
-        {item.popular && " 🔥 Popular"}
-      </h3>
+      <div className="badges">
+        {item.isSpecial && <span className="badge badge-special">⭐ Today's Special</span>}
+        {item.popular && <span className="badge badge-popular">🔥 Popular</span>}
+        {item.dietary.map((d) => (
+          <span key={d} className={`badge badge-diet badge-${d.toLowerCase()}`}>
+            {d}
+          </span>
+        ))}
+      </div>
 
-      <p>Category: {item.category}</p>
+      <h3>{item.name}</h3>
 
-      <p>{item.description}</p>
+      <p className="card-description">{item.description}</p>
 
-      <p>Ingredients: {item.ingredients}</p>
-
-      {item.dietary.length > 0 && (
-        <p>Dietary: {item.dietary.join(", ")}</p>
+      {item.ingredients && (
+        <p className="card-ingredients">{item.ingredients}</p>
       )}
 
       <div className="card-footer">

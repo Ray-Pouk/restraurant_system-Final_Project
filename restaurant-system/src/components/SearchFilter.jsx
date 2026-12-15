@@ -1,3 +1,5 @@
+const CATEGORIES = ["All", "Starters", "Mains", "Desserts", "Beverages"];
+
 function SearchFilter({
   search,
   setSearch,
@@ -10,7 +12,21 @@ function SearchFilter({
 }) {
   return (
     <div>
-      <h2>Find Menu Items</h2>
+      {/* Category tabs */}
+      <div className="category-tabs" role="tablist" aria-label="Menu categories">
+        {CATEGORIES.map((name) => (
+          <button
+            key={name}
+            type="button"
+            role="tab"
+            aria-selected={category === name}
+            className={`category-tab${category === name ? " active" : ""}`}
+            onClick={() => setCategory(name)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
 
       <div className="filters">
 
@@ -21,18 +37,6 @@ function SearchFilter({
         value={search}
         onChange={(event) => setSearch(event.target.value)}
       />
-
-      {/* Category Filter */}
-      <select
-        value={category}
-        onChange={(event) => setCategory(event.target.value)}
-      >
-        <option value="All">All Categories</option>
-        <option value="Starters">Starters</option>
-        <option value="Mains">Mains</option>
-        <option value="Desserts">Desserts</option>
-        <option value="Beverages">Beverages</option>
-      </select>
 
       {/* Dietary Filter */}
       <select
