@@ -22,8 +22,10 @@ import useLocalStorage from "./hooks/useLocalStorage";
 import { useState } from "react";
 import { useRestaurant } from "./context/RestaurantContext";
 import { useAuth } from "./context/AuthContext";
+import { useNotify } from "./context/NotifyContext";
 
 function App() {
+  const { toast } = useNotify();
   // Cart is saved in localStorage so it survives a page refresh
   const [cart, setCart] = useLocalStorage("cart", []);
   const [order, setOrder] = useState(null);
@@ -35,6 +37,7 @@ function App() {
 
   // Add items to cart
   function addToCart(item) {
+    toast(`${item.name} added to cart.`, "success");
     setCart((currentCart) => {
       const existingItem = currentCart.find(
         (cartItem) => cartItem.id === item.id
@@ -125,7 +128,7 @@ function App() {
 
     } catch (error) {
       console.error("Order error:", error);
-      alert(error.message);
+      toast(error.message, "error");
     }
   }
 

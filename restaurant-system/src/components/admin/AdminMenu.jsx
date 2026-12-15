@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from "react";
 import MenuItemForm from "./MenuItemForm";
+import { useNotify } from "../../context/NotifyContext";
 
 // Convert database data to React format
 function formatMenuItem(item) {
@@ -22,6 +23,7 @@ function formatMenuItem(item) {
 }
 
 function AdminMenu() {
+  const { toast, confirm } = useNotify();
   const [menu, setMenu] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [categoryFilter, setCategoryFilter] = useState("All");
@@ -109,7 +111,7 @@ function AdminMenu() {
     try {
       await action(item);
     } catch (actionError) {
-      alert(actionError.message);
+      toast(actionError.message, "error");
     }
   }
 
@@ -138,9 +140,11 @@ function AdminMenu() {
 
   // Delete menu item
   async function handleDelete(item) {
-    if (!window.confirm(`Permanently delete "${item.name}" from the menu?`)) {
-      return;
-    }
+    const ok = await confirm(`Permanently delete "${item.name}" from the menu?`, {
+      confirmLabel: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
 
     const response = await fetch(
       `http://localhost:5000/api/menu/${item.id}`,

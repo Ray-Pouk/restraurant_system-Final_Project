@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import FeedbackForm from "./FeedbackForm";
+import { useNotify } from "../context/NotifyContext";
 
 function CustomerProfile() {
+  const { toast } = useNotify();
   const { user, updateProfile, updatePreferences } = useAuth();
 
   const [orders, setOrders] = useState([]);
@@ -85,11 +87,12 @@ function CustomerProfile() {
 
     if (result) {
       setPreferencesSaved(false);
-      alert(result);
+      toast(result, "error");
       return;
     }
 
     setPreferencesSaved(true);
+    toast("Preferences saved.", "success");
   }
 
   // Save profile
@@ -102,11 +105,12 @@ function CustomerProfile() {
     });
 
     if (result) {
-      alert(result);
+      toast(result, "error");
       return;
     }
 
     setIsEditing(false);
+    toast("Profile updated.", "success");
   }
 
   const initials = (user.name || user.email || "?")
@@ -241,7 +245,10 @@ function CustomerProfile() {
           <h2 className="section-title">Order history</h2>
 
           {ordersLoading ? (
-            <p>Loading your orders...</p>
+            <div className="profile-orders" aria-busy="true">
+              <div className="skeleton-card" />
+              <div className="skeleton-card" />
+            </div>
           ) : ordersError ? (
             <p role="alert">{ordersError}</p>
           ) : myOrders.length > 0 ? (

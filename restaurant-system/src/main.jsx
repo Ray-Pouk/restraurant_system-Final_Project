@@ -4,6 +4,7 @@ import App from "./App.jsx";
 import "./App.css";
 import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext.jsx";
+import { NotifyProvider } from "./context/NotifyContext.jsx";
 import { RestaurantProvider } from "./context/RestaurantContext.jsx";
 
 createRoot(document.getElementById("root")).render(
@@ -11,7 +12,9 @@ createRoot(document.getElementById("root")).render(
     <BrowserRouter>
       <AuthProvider>
         <RestaurantProvider>
-          <App />
+          <NotifyProvider>
+            <App />
+          </NotifyProvider>
         </RestaurantProvider>
       </AuthProvider>
     </BrowserRouter>

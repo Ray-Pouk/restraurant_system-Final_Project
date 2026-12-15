@@ -80,7 +80,13 @@ function Home({ onAddToCart }) {
       </section>
 
       <div className="home-content">
-        {loading && <p>Loading our menu...</p>}
+        {loading && (
+          <div className="skeleton-grid" aria-busy="true" aria-label="Loading our menu">
+            {Array.from({ length: 3 }, (_, i) => (
+              <div key={i} className="skeleton-card" />
+            ))}
+          </div>
+        )}
         {renderSection("⭐ Today's Specials", specials)}
         {renderSection("🔥 Popular Dishes", popular)}
 

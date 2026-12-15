@@ -1,8 +1,10 @@
 
 import { useEffect, useState } from "react";
 import { ORDER_STATUSES } from "../../data/orderStatuses";
+import { useNotify } from "../../context/NotifyContext";
 
 function AdminOrders() {
+  const { toast } = useNotify();
   const [orders, setOrders] = useState([]);
   const [filter, setFilter] = useState("All");
   const [loading, setLoading] = useState(true);
@@ -61,7 +63,7 @@ function AdminOrders() {
         )
       );
     } catch (error) {
-      alert(error.message);
+      toast(error.message, "error");
     }
   }
 

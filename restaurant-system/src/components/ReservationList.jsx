@@ -3,8 +3,10 @@ import ReservationForm from "./ReservationForm";
 import { Link } from "react-router-dom";
 import { useRestaurant } from "../context/RestaurantContext";
 import { useAuth } from "../context/AuthContext";
+import { useNotify } from "../context/NotifyContext";
 
 function ReservationList() {
+  const { toast, confirm } = useNotify();
   const { reservations, updateReservation, cancelReservation } =
     useRestaurant();
   const { user } = useAuth();
@@ -37,11 +39,16 @@ function ReservationList() {
   }
 
   async function handleCancel(id) {
-    if (!window.confirm("Cancel this reservation?")) return;
+    const ok = await confirm("Cancel this reservation?", {
+      confirmLabel: "Cancel reservation",
+      danger: true,
+    });
+    if (!ok) return;
 
     try {
       setError("");
       await cancelReservation(id);
+      toast("Reservation cancelled.", "success");
     } catch (requestError) {
       setError(requestError.message);
     }

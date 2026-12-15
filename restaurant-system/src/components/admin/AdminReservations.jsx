@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useRestaurant } from "../../context/RestaurantContext";
+import { useNotify } from "../../context/NotifyContext";
 
 
 // "2026-12-09" -> "Wed, Dec 9"
@@ -23,6 +24,7 @@ function formatTime(value) {
 }
 
 function AdminReservations() {
+  const { toast, confirm } = useNotify();
   const { reservations, confirmReservation, cancelReservation } =
     useRestaurant();
   const [filter, setFilter] = useState("All");
@@ -149,10 +151,12 @@ function AdminReservations() {
                     {r.status !== "Cancelled" ? (
                       <button
                         className="btn-sm btn-danger"
-                        onClick={() => {
-                          if (window.confirm("Cancel this booking?")) {
-                            runAction(cancelReservation, r.id);
-                          }
+                        onClick={async () => {
+                          const ok = await confirm("Cancel this booking?", {
+                            confirmLabel: "Cancel booking",
+                            danger: true,
+                          });
+                          if (ok) runAction(cancelReservation, r.id);
                         }}
                       >
                         Cancel booking

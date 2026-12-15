@@ -100,7 +100,11 @@ function Menu({ onAddToCart }) {
   return (
     <div>
       {loading ? (
-        <p>Loading menu...</p>
+        <div className="skeleton-grid" aria-busy="true" aria-label="Loading menu">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className="skeleton-card" />
+          ))}
+        </div>
       ) : error ? (
         <p>{error}</p>
       ) : (
