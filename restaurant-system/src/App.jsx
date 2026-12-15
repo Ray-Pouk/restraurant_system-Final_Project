@@ -206,7 +206,6 @@ function App() {
                   setOrder(null);
                   navigate("/menu");
                 }}
-                onUpdateStatus={updateOrderStatus}
               />
             }
           />

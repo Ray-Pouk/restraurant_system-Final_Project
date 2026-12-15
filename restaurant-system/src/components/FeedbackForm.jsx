@@ -10,7 +10,7 @@ const RATING_LABELS = {
 };
 
 // Customer submits feedback
-function FeedbackForm({ order }) {
+function FeedbackForm({ order, hideIntro = false }) {
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [existing, setExisting] = useState(null);
@@ -99,7 +99,9 @@ function FeedbackForm({ order }) {
 
   return (
     <form onSubmit={handleSubmit} className="feedback-form">
-      <p className="muted">How was Order #{order.orderNumber}?</p>
+      {!hideIntro && (
+        <p className="muted">How was Order #{order.orderNumber}?</p>
+      )}
 
       {error && <p role="alert">{error}</p>}
 
