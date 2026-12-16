@@ -1,5 +1,7 @@
 import { restaurantInfo } from "../data/restaurantInfo";
 
+const YEAR = new Date().getFullYear();
+
 function Footer() {
   return (
     <footer className="footer">
@@ -26,7 +28,7 @@ function Footer() {
       </div>
 
       <p className="footer-copy">
-        © {new Date().getFullYear()} {restaurantInfo.name}
+        © {YEAR} {restaurantInfo.name}
       </p>
     </footer>
   );

@@ -20,8 +20,6 @@ import AdminPage from "./pages/AdminPage";
 import NotFound from "./pages/NotFound";
 import useLocalStorage from "./hooks/useLocalStorage";
 import { useState } from "react";
-import { useRestaurant } from "./context/RestaurantContext";
-import { useAuth } from "./context/AuthContext";
 import { useNotify } from "./context/NotifyContext";
 
 function App() {
@@ -29,11 +27,7 @@ function App() {
   // Cart is saved in localStorage so it survives a page refresh
   const [cart, setCart] = useLocalStorage("cart", []);
   const [order, setOrder] = useState(null);
-  const [orderHistory, setOrderHistory] = useState([]);
   const navigate = useNavigate();
-  const { updateOrderStatus: updateRestaurantOrderStatus } =
-  useRestaurant();
-  const { user } = useAuth();
 
   // Add items to cart
   function addToCart(item) {
@@ -115,11 +109,6 @@ function App() {
       };
 
       setOrder(completedOrder);
-
-      setOrderHistory((currentHistory) => [
-        ...currentHistory,
-        completedOrder,
-      ]);
 
       // Clear cart after success
       setCart([]);
