@@ -17,27 +17,27 @@ function Reservation() {
   }
 
   return (
-    <div>
-      <h2>Book a Table</h2>
-
-      {user ? (
-        <ReservationForm submitLabel="Reserve Table" onSubmit={handleBook} />
-      ) : (
-        <p>
-          <Link to="/login">Log in</Link> to book a table.
-        </p>
-      )}
+    <div className="res-stack">
+      <div className="card res-card">
+        {user ? (
+          <ReservationForm submitLabel="Confirm reservation" onSubmit={handleBook} />
+        ) : (
+          <p>
+            <Link to="/login" className="link-underline">Log in</Link> to book a table.
+          </p>
+        )}
+      </div>
 
       {user && confirmation?.userId === user.id && (
-        <div role="status">
-          <h3>Reservation Received!</h3>
+        <div role="status" className="card res-received">
+          <h3>Reservation received!</h3>
           <p>
             Thank you, {confirmation.name}. Your {confirmation.eventType}{" "}
             reservation for {confirmation.guests} on {confirmation.date} at{" "}
             {confirmation.time} has been received. The restaurant will
             approve it shortly.
           </p>
-          <button onClick={() => setConfirmation(null)}>Dismiss</button>
+          <button type="button" className="btn-outline" onClick={() => setConfirmation(null)}>Dismiss</button>
         </div>
       )}
 

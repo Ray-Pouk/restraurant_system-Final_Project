@@ -23,9 +23,9 @@ function ReservationList() {
   if (!user) {
     return (
       <div>
-        <h2>My Reservations</h2>
+        <h2 className="section-title">My reservations</h2>
         <p>
-          <Link to="/login">Log in</Link> to view, edit or cancel your
+          <Link to="/login" className="link-underline">Log in</Link> to view, edit or cancel your
           reservations.
         </p>
       </div>
@@ -56,12 +56,12 @@ function ReservationList() {
 
   return (
     <div>
-      <h2>My Reservations</h2>
+      <h2 className="section-title">My reservations</h2>
 
       {error && <p role="alert">{error}</p>}
 
       {sorted.length === 0 ? (
-        <p>You don't have any reservations yet.</p>
+        <div className="empty-state">You don't have any reservations yet.</div>
       ) : (
         sorted.map((reservation) => (
           <div key={reservation.id} className="card">
@@ -74,33 +74,45 @@ function ReservationList() {
               />
             ) : (
               <>
-                <h3>
-                  {reservation.eventType} - {reservation.date} at{" "}
-                  {reservation.time}
-                </h3>
-                <p>Name: {reservation.name}</p>
-                <p>Guests: {reservation.guests}</p>
-                {reservation.tableNumber && reservation.status !== "Cancelled" && (
-                  <p>Table: {reservation.tableNumber}</p>
-                )}
+                <div className="order-card-head">
+                  <h3>
+                    {reservation.eventType} · {reservation.date} at{" "}
+                    {reservation.time}
+                  </h3>
+                  <span className={`status-badge status-${reservation.status.toLowerCase()}`}>
+                    {reservation.status}
+                  </span>
+                </div>
+                <p className="order-meta">
+                  {reservation.name} · {reservation.guests}{" "}
+                  {reservation.guests === 1 ? "guest" : "guests"}
+                  {reservation.tableNumber && reservation.status !== "Cancelled" &&
+                    ` · Table ${reservation.tableNumber}`}
+                </p>
                 {reservation.requirements && (
-                  <p>Special requirements: {reservation.requirements}</p>
+                  <p className="order-meta">
+                    Special requirements: {reservation.requirements}
+                  </p>
                 )}
-                <p>Status: {reservation.status}</p>
 
                 {reservation.status !== "Cancelled" && (
-                  <>
-                    <button onClick={() => setEditingId(reservation.id)}>
+                  <div className="res-card-actions">
+                    <button
+                      className="btn-sm btn-outline"
+                      onClick={() => setEditingId(reservation.id)}
+                    >
                       Edit
                     </button>
-                    <button onClick={() => handleCancel(reservation.id)}>
-                      Cancel Reservation
+                    <button
+                      className="btn-sm btn-danger"
+                      onClick={() => handleCancel(reservation.id)}
+                    >
+                      Cancel reservation
                     </button>
-                  </>
+                  </div>
                 )}
               </>
             )}
-            <hr />
           </div>
         ))
       )}

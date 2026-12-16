@@ -1,15 +1,16 @@
 import Reservation from "../components/Reservation";
 import HoursCard from "../components/HoursCard";
+import { restaurantInfo } from "../data/restaurantInfo";
 
 function ReservationPage() {
   return (
     <div className="reservation-layout">
       <div>
-        <h1>Make a Reservation</h1>
-
-        <p>
-          Book a table with us and let us know
-          about your special occasion.
+        <p className="eyebrow">Reservations</p>
+        <h1 className="page-title">Reserve a table</h1>
+        <p className="page-subtitle">
+          Book a table and tell us about your occasion. For parties larger
+          than 20, please call {restaurantInfo.phone}.
         </p>
 
         <Reservation />

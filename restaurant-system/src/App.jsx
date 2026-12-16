@@ -133,20 +133,6 @@ function App() {
   }
 
 
-  // Update order status
-  function updateOrderStatus(newStatus) {
-    if (!order) return;
-
-    // Update shared order data
-    updateRestaurantOrderStatus(order.orderNumber, newStatus);
-
-    // Update confirmation page
-    setOrder((currentOrder) => ({
-      ...currentOrder,
-      status: newStatus,
-    }));
-  }
-
   // Calculate total number of items
   const totalItems = cart.reduce(
     (total, item) => total + item.quantity,

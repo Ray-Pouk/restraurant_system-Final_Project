@@ -24,7 +24,7 @@ function formatTime(value) {
 }
 
 function AdminReservations() {
-  const { toast, confirm } = useNotify();
+  const { confirm } = useNotify();
   const { reservations, confirmReservation, cancelReservation } =
     useRestaurant();
   const [filter, setFilter] = useState("All");
