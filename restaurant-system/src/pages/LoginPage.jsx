@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 function LoginPage() {
@@ -31,7 +31,7 @@ function LoginPage() {
 
     // Wait for login check
     if (loading) {
-        return <p>Checking login...</p>;
+        return <p className="muted">Checking login...</p>;
     }
 
     // Redirect signed-in users
@@ -84,86 +84,102 @@ function LoginPage() {
         setError("");
     }
 
+    const isLogin = mode === "login";
+
     return (
-        <div>
-            <h1>
-                {mode === "login" ? "Log In" : "Create Account"}
+        <div className="auth-wrap">
+            <p className="eyebrow">{isLogin ? "Welcome back" : "Join us"}</p>
+            <h1 className="page-title">
+                {isLogin ? "Log in" : "Create account"}
             </h1>
+            <p className="page-subtitle">
+                {isLogin
+                    ? "Log in to see your orders and reservations."
+                    : "Create an account to track orders and save your preferences."}
+            </p>
 
-            <form onSubmit={handleSubmit}>
-                {mode === "signup" && (
+            <form className="card auth-card" onSubmit={handleSubmit}>
+                {!isLogin && (
                     <>
-                        <input
-                            type="text"
-                            name="name"
-                            placeholder="Full Name"
-                            value={form.name}
-                            onChange={handleChange}
-                            required
-                        />
+                        <label className="auth-field">
+                            <span className="field-label">Full name</span>
+                            <input
+                                type="text"
+                                name="name"
+                                autoComplete="name"
+                                value={form.name}
+                                onChange={handleChange}
+                                required
+                            />
+                        </label>
 
-                        <input
-                            type="tel"
-                            name="phone"
-                            placeholder="Phone Number"
-                            value={form.phone}
-                            onChange={handleChange}
-                            required
-                        />
+                        <label className="auth-field">
+                            <span className="field-label">Phone number</span>
+                            <input
+                                type="tel"
+                                name="phone"
+                                autoComplete="tel"
+                                value={form.phone}
+                                onChange={handleChange}
+                                required
+                            />
+                        </label>
                     </>
                 )}
 
-                <input
-                    type="email"
-                    name="email"
-                    placeholder="Email Address"
-                    value={form.email}
-                    onChange={handleChange}
-                    required
-                />
+                <label className="auth-field">
+                    <span className="field-label">Email address</span>
+                    <input
+                        type="email"
+                        name="email"
+                        autoComplete="email"
+                        value={form.email}
+                        onChange={handleChange}
+                        required
+                    />
+                </label>
 
-                <input
-                    type="password"
-                    name="password"
-                    placeholder="Password"
-                    value={form.password}
-                    onChange={handleChange}
-                    required
-                />
+                <label className="auth-field">
+                    <span className="field-label">Password</span>
+                    <input
+                        type="password"
+                        name="password"
+                        autoComplete={isLogin ? "current-password" : "new-password"}
+                        value={form.password}
+                        onChange={handleChange}
+                        required
+                    />
+                </label>
 
                 {error && (
-                    <p role="alert">{error}</p>
+                    <p role="alert" className="auth-error">{error}</p>
                 )}
 
-                <button type="submit" disabled={submitting}>
+                <button type="submit" className="btn-block" disabled={submitting}>
                     {submitting
                         ? "Please wait..."
-                        : mode === "login"
-                            ? "Log In"
-                            : "Sign Up"}
+                        : isLogin
+                            ? "Log in"
+                            : "Sign up"}
                 </button>
+
+                <p className="auth-switch">
+                    {isLogin ? "No account yet? " : "Already have an account? "}
+                    <button type="button" className="link-button" onClick={switchMode}>
+                        {isLogin ? "Create one" : "Log in"}
+                    </button>
+                </p>
             </form>
 
-            <p>
-                {mode === "login"
-                    ? "No account yet? "
-                    : "Already have an account? "}
-
-                <button type="button" onClick={switchMode}>
-                    {mode === "login" ? "Create one" : "Log in"}
-                </button>
-            </p>
-
-            {mode === "login" && (
-                <p>
-                    <small>
-                        Demo admin: admin@restaurant.com / admin123
-                    </small>
+            {isLogin && (
+                <p className="muted small">
+                    Demo admin: admin@restaurant.com / admin123
                 </p>
             )}
 
-            <p>
-                You can also browse and order without an account.
+            <p className="muted">
+                You can also browse and order without an account.{" "}
+                <Link to="/menu" className="link-underline">View the menu</Link>
             </p>
         </div>
     );
