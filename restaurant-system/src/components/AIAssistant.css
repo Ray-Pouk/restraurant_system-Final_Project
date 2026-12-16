@@ -7,7 +7,7 @@
   padding: 12px 18px;
   border: none;
   border-radius: 24px;
-  background: #b5451b;
+  background: #3a4a28;
   color: #fff;
   font-size: 15px;
   cursor: pointer;
@@ -35,7 +35,7 @@
 
 .ai-header {
   padding: 10px 14px;
-  background: #b5451b;
+  background: #3a4a28;
   color: #fff;
   font-weight: bold;
 }
@@ -64,7 +64,7 @@
 
 .ai-message.user {
   align-self: flex-end;
-  background: #b5451b;
+  background: #3a4a28;
   color: #fff;
 }
 
@@ -80,10 +80,10 @@
   margin: 0;
   padding: 4px 8px;
   font-size: 12px;
-  border: 1px solid #b5451b;
+  border: 1px solid #3a4a28;
   border-radius: 12px;
   background: #fff;
-  color: #b5451b;
+  color: #3a4a28;
   cursor: pointer;
 }
 
@@ -109,7 +109,7 @@
   padding: 8px 14px;
   border: none;
   border-radius: 6px;
-  background: #b5451b;
+  background: #3a4a28;
   color: #fff;
   cursor: pointer;
 }

@@ -14,8 +14,10 @@ function MenuItemForm({ initialValues, submitLabel, onSubmit, onCancel }) {
     dietary: initialValues?.dietary ?? [],
     isSpecial: initialValues?.isSpecial ?? false,
     popular: initialValues?.popular ?? false,
+    imageUrl: initialValues?.imageUrl ?? "",
   });
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   function handleChange(event) {
     const { name, value, type, checked } = event.target;
@@ -34,126 +36,185 @@ function MenuItemForm({ initialValues, submitLabel, onSubmit, onCancel }) {
     }));
   }
 
-  function handleSubmit(event) {
+  // Submit menu item
+  async function handleSubmit(event) {
     event.preventDefault();
 
     const price = Number(form.price);
-    if (!form.name.trim()) return setError("Name is required.");
+
+    if (!form.name.trim()) {
+      return setError("Name is required.");
+    }
+
     if (!Number.isFinite(price) || price <= 0) {
       return setError("Price must be greater than 0.");
     }
 
     setError("");
-    onSubmit({
-      ...form,
-      name: form.name.trim(),
-      description: form.description.trim(),
-      ingredients: form.ingredients.trim(),
-      price: Math.round(price * 100) / 100,
-    });
+    setIsSubmitting(true);
 
-    if (!initialValues) {
-      setForm({
-        name: "",
-        category: "Mains",
-        description: "",
-        ingredients: "",
-        price: "",
-        dietary: [],
-        isSpecial: false,
-        popular: false,
+    try {
+      await onSubmit({
+        ...form,
+        name: form.name.trim(),
+        description: form.description.trim(),
+        ingredients: form.ingredients.trim(),
+        price: Math.round(price * 100) / 100,
       });
+
+      // Reset form after success
+      if (!initialValues) {
+        setForm({
+          name: "",
+          category: "Mains",
+          description: "",
+          ingredients: "",
+          price: "",
+          dietary: [],
+          isSpecial: false,
+          popular: false,
+          imageUrl: "",
+        });
+      }
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <input
-        type="text"
-        name="name"
-        placeholder="Item name"
-        value={form.name}
-        onChange={handleChange}
-        required
-      />
+    <form className="menu-form" onSubmit={handleSubmit}>
+      <label className="field">
+        <span className="field-label">Item name</span>
+        <input
+          type="text"
+          name="name"
+          placeholder="e.g. Bruschetta"
+          value={form.name}
+          onChange={handleChange}
+          required
+        />
+      </label>
 
-      <select name="category" value={form.category} onChange={handleChange}>
-        {CATEGORIES.map((c) => (
-          <option key={c} value={c}>
-            {c}
-          </option>
-        ))}
-      </select>
+      <div className="field-row">
+        <label className="field">
+          <span className="field-label">Category</span>
+          <select name="category" value={form.category} onChange={handleChange}>
+            {CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </label>
 
-      <input
-        type="number"
-        name="price"
-        step="0.01"
-        min="0.01"
-        placeholder="Price"
-        value={form.price}
-        onChange={handleChange}
-        required
-      />
-
-      <input
-        type="text"
-        name="description"
-        placeholder="Description"
-        value={form.description}
-        onChange={handleChange}
-        required
-      />
-
-      <input
-        type="text"
-        name="ingredients"
-        placeholder="Ingredients (comma separated)"
-        value={form.ingredients}
-        onChange={handleChange}
-        required
-      />
-
-      <div>
-        {DIETARY_OPTIONS.map((option) => (
-          <label key={option}>
-            <input
-              type="checkbox"
-              checked={form.dietary.includes(option)}
-              onChange={() => toggleDietary(option)}
-            />
-            {option}{" "}
-          </label>
-        ))}
+        <label className="field">
+          <span className="field-label">Price</span>
+          <input
+            type="number"
+            name="price"
+            step="0.01"
+            min="0.01"
+            placeholder="0.00"
+            value={form.price}
+            onChange={handleChange}
+            required
+          />
+        </label>
       </div>
 
-      <label>
+      <label className="field">
+        <span className="field-label">Description</span>
         <input
-          type="checkbox"
-          name="isSpecial"
-          checked={form.isSpecial}
+          type="text"
+          name="description"
+          placeholder="One line for the menu"
+          value={form.description}
+          onChange={handleChange}
+          required
+        />
+      </label>
+
+      <label className="field">
+        <span className="field-label">Ingredients</span>
+        <input
+          type="text"
+          name="ingredients"
+          placeholder="Comma separated"
+          value={form.ingredients}
+          onChange={handleChange}
+          required
+        />
+      </label>
+
+      <label className="field">
+        <span className="field-label">Photo URL or path</span>
+        <input
+          type="text"
+          name="imageUrl"
+          placeholder="/images/pasta.webp"
+          value={form.imageUrl}
           onChange={handleChange}
         />
-        Today's special{" "}
       </label>
-      <label>
-        <input
-          type="checkbox"
-          name="popular"
-          checked={form.popular}
-          onChange={handleChange}
+
+      {form.imageUrl && (
+        <img
+          className="image-preview"
+          src={form.imageUrl}
+          alt="Preview"
+          onError={(e) => (e.currentTarget.style.display = "none")}
+          onLoad={(e) => (e.currentTarget.style.display = "block")}
         />
-        Popular
-      </label>
+      )}
+
+      <div className="field">
+        <span className="field-label">Tags</span>
+        <div className="tag-row">
+          {DIETARY_OPTIONS.map((option) => (
+            <label key={option} className="tag-check">
+              <input
+                type="checkbox"
+                checked={form.dietary.includes(option)}
+                onChange={() => toggleDietary(option)}
+              />
+              {option}
+            </label>
+          ))}
+          <label className="tag-check">
+            <input
+              type="checkbox"
+              name="isSpecial"
+              checked={form.isSpecial}
+              onChange={handleChange}
+            />
+            Today's special
+          </label>
+          <label className="tag-check">
+            <input
+              type="checkbox"
+              name="popular"
+              checked={form.popular}
+              onChange={handleChange}
+            />
+            Popular
+          </label>
+        </div>
+      </div>
 
       {error && <p role="alert">{error}</p>}
 
-      <button type="submit">{submitLabel}</button>
-      {onCancel && (
-        <button type="button" onClick={onCancel}>
-          Cancel
+      <div className="form-actions">
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Saving..." : submitLabel}
         </button>
-      )}
+        {onCancel && (
+          <button type="button" className="btn-outline" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+      </div>
     </form>
   );
 }
